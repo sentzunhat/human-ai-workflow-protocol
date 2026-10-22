@@ -159,6 +159,8 @@ func writeProviderConfigs(repoRoot string, providers []string) error {
 			}
 			written = append(written, "github")
 			fmt.Println("MCP: wrote .vscode/mcp.json (GitHub/Copilot)")
+			fmt.Println("MCP: wrote .github/agents/hawp.agent.md with seven HAWP MCP and four VS Code workspace tools")
+			fmt.Println("  Select the HAWP agent in Copilot; approve tool calls when prompted.")
 			fmt.Println("MCP: wrote .github/agents/hawp.agent.md with read-only workspace and HAWP tools")
 			fmt.Println("  Select the HAWP agent in Copilot; approve tool calls when prompted.")
 
