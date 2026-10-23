@@ -45,7 +45,7 @@ elicitation/guidance work from `c8d9e1cb`.
 | `a83d8f76` | improvement | Reconcile public website and social-card marketing assets | in-progress | Codex | [plan](active/a83d8f76/plan.md) | 2026-12-12 |
 | `b152c56c` | improvement | Provider MCP setup and tool availability allowlists | in-progress | maintainer | [plan](active/b152c56c/plan.md) | 2026-10-22 |
 | `09ee9986` | bug | Diagnose empty HAWP search and add index regression tests | in-progress | maintainer | [plan](active/09ee9986/plan.md) | 2026-10-22 |
-| `f8685e56` | task | Split the website and Librarian changes into separate main-targeted PRs | in-progress | unassigned | [plan](active/f8685e56/plan.md) | 2026-10-22 |
+| `f8685e56` | task | Split the website and Librarian changes into separate main-targeted PRs | in-progress | unassigned | [plan](active/f8685e56/plan.md) | 2026-10-23 |
 
 ## Blocked / Parked
 
