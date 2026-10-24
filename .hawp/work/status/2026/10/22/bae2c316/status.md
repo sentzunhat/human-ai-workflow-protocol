@@ -9,12 +9,17 @@ event-date: 2026-10-20
 # 2026-10-20 — Optional Work-Item Tracking Providers
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 **Event date:** 2026-10-20
 **Archive date:** 2026-10-22
 =======
 **Event date:** 2026-10-20  
 **Archive date:** 2026-10-22  
 >>>>>>> 32b825f (docs(checkpoint): archive optional HAWP work-item provider direction for 2026-10-20)
+=======
+**Event date:** 2026-10-20
+**Archive date:** 2026-10-22
+>>>>>>> 4277975f (docs(hawp): close split and index sync work)
 **State:** Architecture direction agreed in discussion; design and implementation not yet approved or completed.
 
 ## Intent
@@ -87,10 +92,14 @@ The decision changes the design target from **HAWP + one task board** to **HAWP 
 **Cross-project effect:** Multiple repositories may independently opt into the same adapter contract. This checkpoint is canonical to HAWP; downstream projects should reference it rather than copy its text.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 **Resume from:** Provider-contract design and existing-work-item discovery; no code changes yet.
 =======
 **Resume from:** Provider-contract design and existing-work-item discovery; no code changes yet.  
 >>>>>>> 32b825f (docs(checkpoint): archive optional HAWP work-item provider direction for 2026-10-20)
+=======
+**Resume from:** Provider-contract design and existing-work-item discovery; no code changes yet.
+>>>>>>> 4277975f (docs(hawp): close split and index sync work)
 **Next objective:** Approved, minimal Vikunja-first adapter plan with acceptance criteria.
 
 ## Privacy and scope

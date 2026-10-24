@@ -94,6 +94,7 @@ above supersede its old recommendation for current sequencing.
 | `b152c56c` | improvement | Provider MCP setup and tool availability allowlists | in-progress | maintainer | [plan](active/b152c56c/plan.md) | 2026-10-22 |
 | `09ee9986` | bug | Diagnose empty HAWP search and add index regression tests | in-progress | maintainer | [plan](active/09ee9986/plan.md) | 2026-10-22 |
 | `f8685e56` | task | Split the website and Librarian changes into separate main-targeted PRs | in-progress | unassigned | [plan](active/f8685e56/plan.md) | 2026-10-23 |
+| `b152c56c` | improvement | Provider MCP setup and tool availability allowlists | in-progress | maintainer | [plan](active/b152c56c/plan.md) | 2026-10-24 |
 
 ## Blocked / Parked
 
@@ -118,16 +119,26 @@ Limited to the last 5–10 items.
 
 | ID                            | Type        | Title                                                                   | Closed     | Detail                                                        |
 | ----------------------------- | ----------- | ----------------------------------------------------------------------- | ---------- | ------------------------------------------------------------- |
+<<<<<<< HEAD
 | `1763fe5e` | release | Prepare HAWP 0.0.26 and verify dependency and historical findings | 2026-12-20 | [plan](closed/2026/12/20/1763fe5e/plan.md) |
 | `2d55aa81` | bug | Portable Codex MCP configuration | 2026-12-20 | [plan](closed/2026/12/20/2d55aa81/plan.md) |
 | `d0b1cadc` | bug | Create first work item from empty backlog | 2026-12-20 | [plan](closed/2026/12/20/d0b1cadc/plan.md) |
 | `6d0254d1` | test | Run a contained Tlahcuiloa document-renderer compatibility trial | 2026-12-01 | [plan](closed/2026/12/01/6d0254d1/plan.md); [evidence](evidence/2026/12/01/6d0254d1/evidence.md); [status](status/2026/12/01/6d0254d1/status.md) |
+=======
+>>>>>>> 4277975f (docs(hawp): close split and index sync work)
 | `09ee9986` | bug | Diagnose empty HAWP search and add index regression tests | 2026-10-24 | [plan](closed/2026/10/24/09ee9986/plan.md) |
 | `f8685e56` | task | Split the website and Librarian changes into separate main-targeted PRs | 2026-10-24 | [plan](closed/2026/10/24/f8685e56/plan.md) |
 | `348526a0` | fix | Make v0.0.24 release tagging retry-safe | 2026-10-01 | [plan](closed/2026/10/01/348526a0/plan.md) |
 | `d605db54` | release | Prepare v0.0.24 release without a tracked binary | 2026-09-30 | [plan](closed/2026/09/30/d605db54/plan.md) |
 | `a91cfdbe` | improvement | Restore coordination and harness guidance to the canonical kit | 2026-09-30 | [plan](closed/2026/09/30/a91cfdbe-5a15-4475-b588-ea82d3bec588/plan.md) |
 | `c9e2225a` | bug | Close root ancestry gaps across MCP and filesystem guards | 2026-09-29 | [plan](closed/2026/09/29/c9e2225a/plan.md) |
+<<<<<<< HEAD
+=======
+| `0fdd9893` | bug | Fix PR 41 context and SQLite review findings | 2026-09-29 | [plan](closed/2026/09/29/0fdd9893/plan.md) |
+| `f5b2c7d1` | fix | Reject symlinked work trees before normalization traversal | 2026-09-25 | [plan](closed/2026/09/25/f5b2c7d1/plan.md) |
+| `a406816d` | bug | Reject symlinked `.hawp` root in install/update shell scripts | 2026-09-25 | [plan](closed/2026/09/25/a406816d/plan.md) |
+| `73bd501c` | fix | Apply MCP configuration preflight before public wrapper writes | 2026-09-25 | [plan](closed/2026/09/25/73bd501c/plan.md) |
+>>>>>>> 4277975f (docs(hawp): close split and index sync work)
 ---
 
 ## Archive
