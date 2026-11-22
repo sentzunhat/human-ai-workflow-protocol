@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+<<<<<<< HEAD
 ## [0.0.26] - 2026-12-20
 
 ### Fixed
@@ -20,6 +21,8 @@ The entries below are the canonical workflow-facing history for the Go librarian
 - Updated the Go toolchain to 1.26.12 and refreshed affected Go modules.
 - Updated website build dependencies to Vite 8.3.8 and source-map-js 1.3.0.
 
+=======
+>>>>>>> b950886a (prepared the librarian 0.0.25 release notes)
 ## [0.0.25] - 2026-10-25
 
 Expanded MCP capabilities and provider setup, with safer full-corpus search

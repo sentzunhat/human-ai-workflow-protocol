@@ -12,7 +12,11 @@ import (
 // `-ldflags="-X .../update.Version=vX.Y.Z"` (see librarian/src/Makefile).
 // "dev" marks a local, non-release build — update checks still work but
 // comparisons against it always report an update available.
+<<<<<<< HEAD
 var Version = "0.0.26"
+=======
+var Version = "0.0.25"
+>>>>>>> b950886a (prepared the librarian 0.0.25 release notes)
 
 // Repo is the GitHub "owner/repo" this binary updates from.
 const Repo = "sentzunhat/human-ai-workflow-protocol"
