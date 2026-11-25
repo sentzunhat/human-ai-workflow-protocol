@@ -38,6 +38,43 @@ maintainer explicitly expands the release beyond the compound intake tool.
 Version-scope note: see
 `.hawp/work/status/2026/09/13/6059dd4b/status.md`.
 
+## Release alignment update (2026-10-24)
+
+The owner-supplied What to Ship snapshot keeps the MCP capability catalog in
+`v0.0.25`. Its separate resource and intake-prompt features record their
+implementation work as done, while supported-client resource/read and
+prompt-selection verification remain open. The catalog work itself remains
+open in `v0.0.25`; do not close this plan based only on those implementation
+items or on release-snapshot completion flags.
+
+## Client pilot and evidence update (2026-10-25)
+
+The v0.0.25 verification is now a bounded pilot in Codex, GitHub Copilot, and
+Cursor. Use the HAWP binary CLI to configure only these repo-scoped provider
+entries, then refresh each client and observe its actual tool/resource/prompt
+surface. Approve only the pilot's bounded read-only calls (`hawp_search` and
+`hawp_work_validate`); do not call write-capable tools as an approval test.
+
+For each pilot run, record client/version, capability discovery, actual
+successful invocation, failures/retries, task outcome, and exact byte/character
+sizes for what HAWP observes. Where context-shaped search exposes them, record
+candidate result count, chunks used/dropped, and returned context size. The
+current token estimate is a chars-per-four heuristic; label it estimated.
+The full provider system/main prompt is not visible to the HAWP server and
+must not be captured from private conversations. A fixed synthetic prompt may
+be sized separately for the pilot.
+
+Do not interpret capability discovery alone as client preference. The paired
+preference/fallback study is a separate v0.0.26 work item, `b921093c`; durable
+pre/post pipeline usage reporting is `1baa2747`.
+
+Codex pilot observation on 2026-10-25: a fixed 41-byte synthetic search query
+returned 2 raw results (2,290 bytes of result content; 3,090 bytes serialized)
+and a context-shaped response with 2 chunks used, 0 dropped, 2,268 content
+bytes, and 567 estimated tokens. This is one local HAWP observation, not a
+provider token measurement or evidence of client preference. Copilot and
+Cursor runs remain outstanding.
+
 ## Plan
 
 ### Slice A - Capability inventory
@@ -56,11 +93,31 @@ Version-scope note: see
 - [ ] Keep tools for actions and mutations; do not turn resources or prompts into
   hidden write paths.
 
-### Slice C - Implementation candidate
+### Slice C - Server implementation in PR #46
 
-- [ ] Add the smallest read-only MCP resource list/read path after the design is reviewed.
-- [ ] Add one prompt candidate only if the MCP SDK/server path supports it cleanly.
-- [ ] Update `.hawp/kit/usage/mcp/README.md` and provider guides with the resulting capability map.
+- [x] Implement resource list/read for kit start-here, the work backlog, and MCP usage guidance.
+- [x] Implement prompt list/get for `hawp_intake_request`. The prompt drafts intake fields without creating or approving work.
+- [x] Document resources and prompts in `.hawp/kit/usage/mcp/README.md`.
+
+PR #46 contains the server implementation in
+`librarian/src/internal/platform/mcp/server/{resources,prompts,server}.go`.
+The focused server, provider configuration, and index test packages passed
+locally. This establishes server behavior. Leave the client pilot open until
+each priority client's resource and prompt support is observed or explicitly
+scoped out. Active plan summaries, status prompts, and additional resource
+types remain candidates.
+
+### Slice D - v0.0.25 client pilot evidence
+
+- [ ] Run one bounded, synthetic, read-only pilot per priority client after
+  repo-scoped setup through `.hawp/bin/hawp mcp configure`.
+- [ ] Record which tools/resources/prompts are listed and which are actually
+  invoked successfully; distinguish server discovery from client selection.
+- [ ] Record task outcome, errors/retries, searched result count, and HAWP
+  input/output byte/character sizes. Label chars-per-four token values as
+  estimates and identify unobservable client prompt context explicitly.
+- [ ] Leave client preference/fallback comparison for `b921093c` and durable
+  usage instrumentation for `1baa2747` in v0.0.26.
 
 ## Risk
 
