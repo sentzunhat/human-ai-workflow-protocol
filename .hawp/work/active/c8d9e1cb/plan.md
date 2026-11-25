@@ -4,7 +4,7 @@
 **Type:** feature
 **Reported:** 2026-09-13
 **Status:** `plan-ready`
-**Target Version:** `v0.0.24` subset, remainder `v0.0.25`
+**Target Release:** `v0.0.24` structured-result subset; `Post-v0.1.0 — intake elicitation decision` remainder
 
 ---
 
@@ -40,12 +40,12 @@ humans in the loop without making the agent guess.
   retrieval succeeds.
 - [x] Make missing context visible instead of silently returning a confident-looking draft.
 
-`v0.0.24` cutoff: include only the smallest structured-state contract needed to
-make `hawp_work_intake` safe and clear. Defer richer elicitation, guidance, and
-client-behavior work to `v0.0.25`.
+Historical `v0.0.24` cutoff: include only the smallest structured-state
+contract needed to make `hawp_work_intake` safe and clear. Defer richer
+elicitation, guidance, and client-behavior work to a later release.
 
-`v0.0.24` subset landed in `a8797f44` on 2026-09-13. Keep this record open for
-the remaining `v0.0.25` elicitation and guidance work.
+The `v0.0.24` subset landed in `a8797f44` on 2026-09-13. Keep this record open
+for the remaining elicitation work, now assigned to the post-v0.1.0 lane.
 
 ### Slice B - Elicitation research
 
@@ -55,7 +55,7 @@ the remaining `v0.0.25` elicitation and guidance work.
   questions for the agent to ask manually.
 - [ ] Keep user-confirmation distinct from implementation approval.
 
-Target version: `v0.0.25`.
+Target release: `Post-v0.1.0 — intake elicitation decision`.
 
 ### Slice C - Agent ergonomics
 
@@ -63,11 +63,22 @@ Target version: `v0.0.25`.
   `hawp_work_intake` -> optional user answer -> `hawp_work_new` -> `hawp_work_doc`.
 - [x] Add tests for missing search index, empty/no-match context, structured
   success, and token accounting in the `v0.0.24` intake implementation.
-- [ ] Add remaining `v0.0.25` tests for ambiguous requests and client guidance.
+- [ ] Add remaining post-v0.1.0 tests for ambiguous requests and client guidance.
 - [x] Update MCP worker guidance to prefer the structured status over prose parsing.
 
-Target version: `v0.0.25`, except tests directly required by the `v0.0.24`
-`hawp_work_intake` implementation.
+Target release: post-v0.1.0 for remaining elicitation/client-guidance tests;
+tests required directly by the `v0.0.24` `hawp_work_intake` implementation
+remain part of that historical implementation scope.
+
+## Release alignment update (2026-10-24)
+
+- The owner-supplied What to Ship snapshot records the `v0.0.24` structured
+  result work as historical and places the remaining client elicitation
+  research/decision in `Post-v0.1.0 — intake elicitation decision`.
+- Keep the completed `v0.0.24` subset as history. Do not schedule the remaining
+  elicitation work in `v0.0.25` or the current MCP provider PR.
+- The remainder stays open and plan-ready. No implementation or client
+  elicitation support is claimed by this release alignment.
 
 ## Risk
 

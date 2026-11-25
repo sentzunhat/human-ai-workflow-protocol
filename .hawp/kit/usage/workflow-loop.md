@@ -60,6 +60,138 @@ UUID-scoped status handoff at `.hawp/work/status/YYYY/MM/DD/<ID>/status.md`
 
 The loop adds **iteration discipline** and **structured reflection** on retry. Closing still follows intake Step 7.
 
+## Work Item Lifecycle and Responsibilities
+
+A work item is one bounded objective with one authoritative work record and a
+stable reference. Intake, activities, and closure are stages within that item;
+they are not separate work items by default. HAWP's required shape remains
+`input`, `context`, `mission`, `constraints`, and `output`, with the optional
+`checkpoint` field. This section illustrates how to continue an existing item
+across messages without saving each message as a separate event.
+
+Responsibilities can be used at any lifecycle stage. Each may have zero, one,
+or multiple providers:
+
+| Responsibility | Example providers |
+| -------------- | ----------------- |
+| Context | HAWP Search, another approved context source |
+| Work | HAWP Work, an external work tracker, Markdown |
+| Release | What to Ship, another release tracker |
+| Execution | Human, one or more agents, local tools, other MCP providers |
+
+Choose one authoritative record for each domain. Other provider records are
+references; a reference does not synchronize status, transfer ownership, or
+authorize a write. Provider absence does not prevent use of the Markdown
+workflow.
+
+### Synthetic continuation example
+
+Every fact and record below is fictional, created only to demonstrate
+continuation. The identifier does not resolve to a real HAWP record, and no
+repository link or test result is being reported.
+
+**Work item:** `hawp-work:synthetic-doc-link-001` — fix one broken link in
+`docs/guide.md`.
+
+**Original request:** “Fix the broken link to the setup guide in
+`docs/guide.md`. Do not change other documentation.”
+
+**HAWP intake shape:**
+
+- **input:** the original request above.
+- **context:** synthetic report says the setup-guide link in `docs/guide.md`
+  returns a not-found response; proposed destination is
+  `docs/setup.md#install`.
+- **mission:** correct only that one link and verify its destination.
+- **constraints:** do not edit other documentation, rename files, or follow
+  redirects by changing unrelated links.
+- **output:** one corrected link plus a recorded focused check.
+- **checkpoint (optional):** proposed link correction reviewed; implementation
+  is authorized only for the single link described below.
+
+**Authoritative record and responsibilities:**
+
+- **Work:** HAWP owns the fictional authoritative record
+  `hawp-work:synthetic-doc-link-001`.
+- **Context:** an optional HAWP Search reference is
+  `hawp-search:synthetic-result-01`; it is background only.
+- **Release:** none selected.
+- **Execution:** a coding agent may make the specifically approved one-link
+  edit. No external provider is required. References do not synchronize state
+  or grant write authority.
+
+**Activities so far:**
+
+1. **Investigation — complete, work item still open.** In this fictional
+   scenario, the agent reports that the link target is missing and identifies
+   `docs/setup.md#install` as the proposed destination. The finding and
+   proposal are recorded in the existing plan. The activity is complete; the
+   overall work item is not.
+2. **Review — complete.** In this fictional scenario, a human reviewer checks
+   the proposed destination and records approval to change only the setup-guide
+   link in `docs/guide.md`. This approval does not cover other edits.
+
+**Current synthetic status:** lifecycle stage is **Activities**; the
+investigation and review activities are complete; the work item remains
+**open**. Implementation and final verification have not happened.
+
+**Verified within this fictional scenario:** the reported link is broken; the
+proposed destination was reviewed; the one-link correction was authorized.
+These are simulated facts, not findings about this repository.
+
+**Unresolved:** the authorized edit has not been made; its final destination
+check has not been run; the work item has not been closed.
+
+**Unverified:** no claim is made that `docs/guide.md` or
+`docs/setup.md#install` exists in the real repository, or that any real link
+check passed.
+
+#### Compact continuation handoff
+
+> **Synthetic handoff — do not treat as a real task or authorization.**
+>
+> Work: `hawp-work:synthetic-doc-link-001` (fictional HAWP-owned record).
+> Stage: Activities. Status: open.
+> Mission: fix the one broken setup-guide link in `docs/guide.md` and verify
+> its destination. Constraint: make no other documentation changes.
+> Completed: investigation identified `docs/setup.md#install`; a human reviewer
+> approved changing only that link.
+> Unresolved: implement the link change and run a focused destination check.
+> Next authorized action: edit only the setup-guide link in `docs/guide.md`,
+> then report the diff and check result. Stop if that destination is missing or
+> the edit requires any broader change; ask for approval before expanding scope.
+> No release provider is selected or required.
+
+A new agent can continue from this handoff without the prior messages: it has
+the work reference, mission, constraint, completed activities, simulated
+evidence, approval scope, and next action. It must not assume the synthetic
+reference resolves or that the fictional evidence is true in a real checkout.
+
+#### Synthetic work-item closure example
+
+After the authorized one-link edit and a successful focused destination check,
+the executor records the exact file change and check result in the existing
+plan/evidence, then requests any required final approval. Once approved, close
+the **work item** with the verified outcome and any unresolved concerns. This
+closure is a hypothetical example; closing the investigation or review
+activities above did not close the parent work item.
+
+### Future multi-agent use
+
+The same work item may have a manager coordinate bounded investigation,
+implementation, and review activities performed by workers. These are
+participant roles, not new responsibilities or lifecycle stages. One agent
+may perform multiple roles where independence is not required; independent
+review uses a separate agent/session or a human. A manager cannot grant human
+approval authority by coordinating the work. Use existing file-ownership and
+approval rules to prevent conflicting parallel edits. This example does not
+add delegation automation or require multiple agents.
+
+Do not add mandatory activity IDs or create a new work item for each message,
+session, or activity. Use the existing plan, iteration log, status handoff, and
+evidence paths above. Optional structured metadata such as YAML is a separate
+compatibility proposal; Markdown alone remains sufficient.
+
 ---
 
 ## Participants (Interchangeable)
