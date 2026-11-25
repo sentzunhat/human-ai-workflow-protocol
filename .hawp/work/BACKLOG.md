@@ -22,26 +22,71 @@ Active coordination index for open work. Closed history is archived under `.hawp
 
 ## Active Work
 
-All v0.1.0 gates passed; feature branch
-`feature/v0.0.24-work-folder-normalization` is near PR-ready after the selected
-`v0.0.24` MCP intake cutoff is verified.
+Release alignment (2026-10-25): HAWP release plan is being split into small
+lanes and synchronized to the existing What to Ship HAWP project in the
+owner's Chrome session. The app saves to this device; this is a planning sync,
+not a release lock, version change, merge, or publication.
 
-Release-scope note:
-[`v0.0.24` cutoff and `v0.0.25` MCP lane](status/2026/09/13/6059dd4b/status.md).
+- **`v0.0.25 — MCP capabilities and provider setup`**: keep capability catalog
+  and client verification in `2eea565c`; retain setup and allowlist checks in
+  `b152c56c`. Priority live tool-host clients are Codex, GitHub Copilot, and
+  Cursor. Codex is verified; Copilot's effective Tools list remains unproven;
+  Cursor setup/tool/approval verification remains open. Do not include the
+  reusable prompt/skill/agent portability effort.
+- **`v0.0.26 — usage evidence and benefits`**: move usage metering out of the
+  former v0.1.0 draft into `1baa2747`. Improve opt-in local evidence, separate
+  measured from estimated values, and evaluate workflow benefit without
+  claiming provider billing savings absent direct evidence. Capture HAWP-
+  observable query/tool input size, search item totals, pre/post pipeline
+  payload sizes, chunks used/dropped, and returned-to-agent payload size. The
+  provider's full system/main prompt and model token usage are not observable
+  at the MCP boundary; synthetic prompt sizing is separate and clearly
+  labeled. Keep the paired client preference/fallback study separate in
+  `b921093c`.
+- **`v0.0.27 — Ollama and ONNX workflow alignment`**: `882d8747` audits and
+  aligns the existing local model workflows, making current capabilities and
+  ONNX runtime requirements explicit before claiming parity.
+- **`v0.1.0 — extensible clients and model backends`**: planned work is
+  `1387750f` (backend contract), `be2bf834` (OpenAI API), `86089307`
+  (Anthropic Claude API), and `356cdcf8` (integration evidence). Keep the
+  dimensions distinct: tool-host clients are Codex, GitHub Copilot, Cursor,
+  and Claude Code; model/intelligence backends are Ollama, ONNX, OpenAI API,
+  and Claude API. Verify supported combinations rather than assuming a full
+  Cartesian matrix. Usage/effectiveness evidence is based on `1baa2747` and
+  should be carried forward without overclaiming billing attribution.
+- **`Post-v0.1.0 — intake elicitation decision`**: assign the remaining
+  elicitation research and decision in `c8d9e1cb` here; its small `v0.0.24`
+  structured-result subset remains historical and complete.
+- **Unassigned**: `429e075e` is not represented in the supplied release map.
+  Keep it plan-ready and unassigned until a release scope explicitly takes the
+  transport/authorization audit; do not imply it is part of v0.0.25.
+- **Later, version-unassigned**: keep reusable provider customization work in
+  `45869710`, separately sequenced after `b152c56c` and outside the current MCP
+  provider PR. Plan it as a small release after v0.1.0; do not lock a version.
 
-Recommended `v0.0.24` cutoff: finish verifying `a8797f44`, including the small
-structured-result subset of `c8d9e1cb` that stayed coupled to
-`hawp_work_intake`.
-
-Recommended `v0.0.25` lane: `2eea565c`, `429e075e`, and the remaining
-elicitation/guidance work from `c8d9e1cb`.
+The historic `v0.0.24`/`v0.0.25` cutoff context remains in
+[`6059dd4b`](status/2026/09/13/6059dd4b/status.md); the release assignments
+above supersede its old recommendation for current sequencing.
 
 | UUID | Type | Title | Status | Owner | Plan File | Updated |
 | ---- | ---- | ----- | ------ | ----- | --------- | ------- |
-| `c8d9e1cb` | feature | Interactive MCP intake refinement with structured results (`v0.0.24` subset, remainder `v0.0.25`) | `plan-ready` | Codex | [plan](active/c8d9e1cb/plan.md) | 2026-09-13 |
+| `c8d9e1cb` | feature | Interactive MCP intake refinement with structured results (`v0.0.24` subset, post-v0.1.0 remainder) | `plan-ready` | Codex | [plan](active/c8d9e1cb/plan.md) | 2026-10-24 |
 | `2eea565c` | improvement | MCP capability catalog for HAWP resources and prompts (`v0.0.25`) | `plan-ready` | Codex | [plan](active/2eea565c/plan.md) | 2026-09-13 |
-| `429e075e` | improvement | Remote MCP transport and authorization readiness audit (`v0.0.25`) | `plan-ready` | Codex | [plan](active/429e075e/plan.md) | 2026-09-13 |
+| `429e075e` | improvement | Remote MCP transport and authorization readiness audit (release unassigned) | `plan-ready` | Codex | [plan](active/429e075e/plan.md) | 2026-10-24 |
 | `b152c56c` | improvement | Provider MCP setup and tool availability allowlists | in-progress | maintainer | [plan](active/b152c56c/plan.md) | 2026-10-24 |
+| `45869710` | improvement | Plan reusable customization guidance for Codex, Copilot, and Cursor (later release, version unassigned) | plan-ready | maintainer | [plan](active/45869710/plan.md) | 2026-10-24 |
+| `1baa2747` | improvement | Improve opt-in usage evidence and benefit reporting (`v0.0.26`) | plan-ready | maintainer | [plan](active/1baa2747/plan.md) | 2026-10-25 |
+| `882d8747` | improvement | Align Ollama and ONNX local model workflows (`v0.0.27`) | plan-ready | maintainer | [plan](active/882d8747/plan.md) | 2026-10-25 |
+| `1387750f` | feature | Define an extensible model backend contract (`v0.1.0`) | plan-ready | maintainer | [plan](active/1387750f/plan.md) | 2026-10-25 |
+| `be2bf834` | feature | Add OpenAI API intelligence backend (`v0.1.0`) | plan-ready | maintainer | [plan](active/be2bf834/plan.md) | 2026-10-25 |
+| `86089307` | feature | Add Anthropic Claude API intelligence backend (`v0.1.0`) | plan-ready | maintainer | [plan](active/86089307/plan.md) | 2026-10-25 |
+| `356cdcf8` | test | Verify HAWP tool clients and model backends together (`v0.1.0`) | plan-ready | maintainer | [plan](active/356cdcf8/plan.md) | 2026-10-25 |
+| `b921093c` | test | Evaluate HAWP MCP capability preference and fallback by client (`v0.0.26`) | plan-ready | maintainer | [plan](active/b921093c/plan.md) | 2026-10-25 |
+| `e4b52cb7` | improvement | Plan reusable unit and browser E2E testing guidance | plan-ready | unassigned | [plan](active/e4b52cb7/plan.md) | 2026-10-29 |
+| `9db80eb1` | improvement | Reconcile dependency audit policy and CI coverage for What to Ship | plan-ready | unassigned | [plan](active/9db80eb1/plan.md) | 2026-10-29 |
+| `97b2f5b8` | improvement | Migrate the macOS ORT release runner | in-progress | unassigned | [plan](active/97b2f5b8/plan.md) | 2026-11-18 |
+| `f0366d2d` | improvement | Preserve GitHub username attribution in commit identity reviews | plan-ready | unassigned | [plan](active/f0366d2d/plan.md) | 2026-11-25 |
+| `a72dd98f` | improvement | Evaluate HAWP for non-coding everyday work | plan-ready | maintainer | [plan](active/a72dd98f/plan.md) | 2026-11-25 |
 
 ## Blocked / Parked
 
@@ -49,7 +94,7 @@ elicitation/guidance work from `c8d9e1cb`.
 | ---------------------------- | ----------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------- | ---------- |
 | `89cf7a85`                   | improvement | v0.0.23 legacy work-item UUID canonicalization follow-up               | Older-repo safety and archive-policy follow-up; not a live `v0.0.23` blocker               | [plan](parked/89cf7a85/plan.md)                   | 2026-08-31 |
 | `release-benchmark-backfill` | planning    | Benchmark evidence gate for `v0.0.11` through `v0.0.13`                | Older patch-train backfill, intentionally kept out of the `v0.0.23` release lane           | [plan](parked/release-benchmark-backfill/plan.md) | 2026-08-31 |
-| `usage-tracking`             | feature     | `hawp usage` CLI + `hawp_usage` MCP tool for token/wall-clock metering | Scope too large for v0.0.11; belongs at v0.1.0 token-reduction gate                        | [plan](parked/usage-tracking/plan.md)             | 2026-08-25 |
+| `usage-tracking`             | feature     | Legacy `hawp usage` CLI + `hawp_usage` MCP implementation plan | Superseded by shipped opt-in logging and active evidence follow-up `1baa2747` (`v0.0.26`) | [plan](parked/usage-tracking/plan.md) | 2026-10-25 |
 | `bee15107`                   | improvement | Defer CLI participant adapters for Codex, Claude, and GitHub           | Not needed yet; provider packs are enough                                                  | [plan](parked/bee15107/plan.md)                   | 2026-07-06 |
 | `v010-3-3a`                  | feature     | ONNX LLM Text2Text models (FLAN-T5-small)                              | Plan ready (FLAN-T5-small feasible via ONNX); deferred per incremental-only patch strategy | [detail](parked/v010-3-3a/plan.md)                | 2026-08-24 |
 | `v010-3-2c`                  | feature     | OpenAI Embeddings (text-embedding-3-small/large)                       | Cloud-API tracks parked; see incremental-only strategy                                     | [detail](parked/v010-3-2c/plan.md)                | 2026-07-27 |
