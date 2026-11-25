@@ -4,7 +4,7 @@
 **Type:** improvement
 **Reported:** 2026-09-13
 **Status:** `plan-ready`
-**Target Version:** `v0.0.25`
+**Target Release:** Unassigned
 
 ---
 
@@ -28,10 +28,19 @@ As MCP matures beyond local stdio demos, HAWP should be clear about which
 deployment modes it supports, which modes it intentionally rejects, and what
 security gates are required before remote access exists.
 
+## Release alignment update (2026-10-24)
+
+The owner-supplied What to Ship snapshot does not include this item in
+`v0.0.25`, `v0.1.0`, or the named post-v0.1.0 elicitation release. The earlier
+`v0.0.25` target is superseded. Keep the audit plan-ready and unassigned until
+a release scope explicitly accepts the transport/authorization work. This is a
+sequencing change only; it does not cancel or complete the audit.
+
 ## Release Scope
 
-This is a `v0.0.25` audit lane item. It should not add a remote listener in
-`v0.0.24`; the current release should preserve HAWP's local-first MCP posture.
+This is a planning-only transport and authorization readiness audit. It should
+not add a remote listener; preserve HAWP's local-first MCP posture unless a
+separate reviewed decision approves remote work.
 
 Version-scope note: see
 `.hawp/work/status/2026/09/13/6059dd4b/status.md`.
