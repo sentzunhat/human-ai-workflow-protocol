@@ -98,6 +98,7 @@ score, or copy source content into the renderer project.
 ## Verification
 
 - [x] `npm run documents:build -- benchmark/renderer-compatibility/report.json --root <owner-workspace>` completed with a tagged three-page Letter PDF, two headings, and one three-column/five-row table whose print header computed as `table-header-group`.
+<<<<<<< HEAD
   Evidence: [Trial record](../../../../../evidence/2026/12/01/6d0254d1/evidence.md#commands-and-direct-results)
 - [x] The matching `documents:check` command passed.
   Evidence: [Trial record](../../../../../evidence/2026/12/01/6d0254d1/evidence.md#commands-and-direct-results)
@@ -111,14 +112,29 @@ score, or copy source content into the renderer project.
   Evidence: [Trial record](../../../../../evidence/2026/12/01/6d0254d1/evidence.md#commands-and-direct-results)
 - [x] `pdfinfo` reports a tagged three-page Letter PDF.
   Evidence: [Trial record](../../../../../evidence/2026/12/01/6d0254d1/evidence.md#commands-and-direct-results)
+=======
+- [x] The matching `documents:check` command passed.
+- [x] `unzip -t benchmark/renderer-compatibility/output/sources.zip` passed;
+  the archive contains the one declared input,
+  `benchmark/comparison-report.md`.
+- [x] The SHA-256 of `benchmark/comparison-report.md` remains
+  `d554d25a948511a32105181147ef5db1017757f02f79d0084e866b7ea6c4c50f`,
+  matching `benchmark/renderer-compatibility/material-handoff.json`.
+- [x] `pdfinfo` reports a tagged three-page Letter PDF.
+>>>>>>> c543ffdb (test: record document renderer compatibility)
 - [x] PDF pages rendered under
   `benchmark/renderer-compatibility/output/pdf-review/` were visually reviewed:
   cover hierarchy, body flow, table, repeated table header, headers/footers,
   and final-page conclusion are readable with no clipping or overlap observed.
+<<<<<<< HEAD
   Evidence: [Trial record](../../../../../evidence/2026/12/01/6d0254d1/evidence.md#visual-review)
 - [x] Detailed command results and limits are recorded in
   `.hawp/work/evidence/2026/12/01/6d0254d1/evidence.md`.
   Evidence: [Trial record](../../../../../evidence/2026/12/01/6d0254d1/evidence.md#limits)
+=======
+- [x] Detailed command results and limits are recorded in
+  `.hawp/work/evidence/2026/12/01/6d0254d1/evidence.md`.
+>>>>>>> c543ffdb (test: record document renderer compatibility)
 
 ## Close Checklist
 
