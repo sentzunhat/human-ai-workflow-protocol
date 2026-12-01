@@ -111,6 +111,7 @@ Limited to the last 5–10 items.
 
 | ID                            | Type        | Title                                                                   | Closed     | Detail                                                        |
 | ----------------------------- | ----------- | ----------------------------------------------------------------------- | ---------- | ------------------------------------------------------------- |
+| `6d0254d1` | test | Run a contained Tlahcuiloa document-renderer compatibility trial | 2026-12-01 | [plan](closed/2026/12/01/6d0254d1/plan.md); [evidence](evidence/2026/12/01/6d0254d1/evidence.md); [status](status/2026/12/01/6d0254d1/status.md) |
 | `09ee9986` | bug | Diagnose empty HAWP search and add index regression tests | 2026-10-24 | [plan](closed/2026/10/24/09ee9986/plan.md) |
 | `f8685e56` | task | Split the website and Librarian changes into separate main-targeted PRs | 2026-10-24 | [plan](closed/2026/10/24/f8685e56/plan.md) |
 | `348526a0` | fix | Make v0.0.24 release tagging retry-safe | 2026-10-01 | [plan](closed/2026/10/01/348526a0/plan.md) |
