@@ -1,0 +1,13 @@
+{
+  "title": "HAWP Benchmark Comparison",
+  "report_type": "Renderer Compatibility Trial",
+  "prepared_by": "Human-AI Workflow Protocol project",
+  "prepared_for": "Internal technical review",
+  "review_date": "1 December 2026",
+  "evidence_cutoff": "1 December 2026",
+  "page_size": "Letter",
+  "sources": [
+    "benchmark/comparison-report.md"
+  ],
+  "output_directory": "benchmark/renderer-compatibility/output"
+}
