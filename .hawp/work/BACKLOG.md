@@ -87,6 +87,7 @@ above supersede its old recommendation for current sequencing.
 | `97b2f5b8` | improvement | Migrate the macOS ORT release runner | in-progress | unassigned | [plan](active/97b2f5b8/plan.md) | 2026-11-18 |
 | `f0366d2d` | improvement | Preserve GitHub username attribution in commit identity reviews | plan-ready | unassigned | [plan](active/f0366d2d/plan.md) | 2026-11-25 |
 | `a72dd98f` | improvement | Evaluate HAWP for non-coding everyday work | plan-ready | maintainer | [plan](active/a72dd98f/plan.md) | 2026-11-25 |
+| `4828a615` | decision | Evaluate a clean recording VM for HAWP and Zacatl | inbox | unassigned | [plan](active/4828a615/plan.md) | 2026-12-09 |
 
 ## Blocked / Parked
 
