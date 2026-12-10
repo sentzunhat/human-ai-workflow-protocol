@@ -4,7 +4,7 @@
 Reconcile reviewed public marketing assets into an isolated `feature/marketing` branch without changing public defaults, deployment settings, or remote branches. This report records the reconciliation baseline, provenance findings, and remaining review decisions.
 
 #### Current State
-`feature/marketing` is at `66bea39d` on origin, based on `origin/development` at `055b8275`. That baseline already contains the HAWP draft bundle under `docs/assets/social-cards/drafts/2026-12-10-hawp/`, so the projects, exports, SVGs, and UI evidence are present in the branch tree but were not newly added in the feature delta. Rights are still marked unknown. No website migration, default-card change, deployment, or branch deletion occurred.
+`feature/marketing` tracks its origin branch and is based on `origin/development` at `055b8275`. That baseline already contains the HAWP draft bundle under `docs/assets/social-cards/drafts/2026-12-10-hawp/`, so the projects, exports, SVGs, and UI evidence are present in the branch tree but were not newly added in the feature delta. Rights are still marked unknown. No website migration, default-card change, deployment, or branch deletion occurred.
 
 #### What Was Inspected
 - HAWP repository visibility, remotes, local and remote refs, PRs, worktrees, and workflows.

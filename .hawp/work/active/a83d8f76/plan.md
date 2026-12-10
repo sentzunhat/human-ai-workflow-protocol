@@ -21,7 +21,7 @@ Investigated HAWP and Zacatl branch/worktree/PR state, card drafts, rights recor
 
 ## Current Context
 
-- HAWP `feature/marketing` is published at `66bea39d22bcccc967bfc32ae549fe5674515eed`, based on `origin/development` `055b82753d039ee18d68f05d2b69b6f40ffef6ab`. The complete HAWP draft bundle is present in its tree through the baseline, not as a new asset delta.
+- HAWP `feature/marketing` is published and tracks `origin/feature/marketing`, based on `origin/development` `055b82753d039ee18d68f05d2b69b6f40ffef6ab`. The complete HAWP draft bundle is present in its tree through the baseline, not as a new asset delta.
 - HAWP `feature/website-improvements` local review tip is `ca4e6a77b830a23c898ac6db1dced23f9ea7475b`; remote PR #47 tip is `aa1fec6f2d215afc78785c666645420fe748c4bf`. Local tip includes three review/evidence commits beyond the remote and has an active worktree/open PR, so it is excluded from cleanup.
 - HAWP card projects, exports, editable files, screenshots, and walkthrough already exist under `docs/assets/social-cards/drafts/2026-12-10-hawp/` on `origin/development`, and are inherited into `feature/marketing`. All 11 SHA256 entries verify; both PNGs are 1200×630. Both variants declare the vector art was generated from CSS/SVG paths without third-party images, but rights status is `unknown` and `sourceUrl`, `licenseName`, `licenseUrl`, and `creditLine` are empty. The screenshots show the Studio UI and card only. This authorship statement does not establish a license or public-use permission.
 - Zacatl `zacatl-social-card-verification` local tip is `ead70df485153c1b803ead1529bf82959bb1f120`; remote open PR #183 tip is `17bd6e67b1…`. Both Zacatl variants also declare CSS/SVG-path artwork without third-party images, but their rights status is `unknown` and the source/license/credit fields are empty; its README says rights are pending normal review. Its changes are cross-repository and are not candidates for import into HAWP.
@@ -32,7 +32,7 @@ Investigated HAWP and Zacatl branch/worktree/PR state, card drafts, rights recor
 **Directly verified:**
 
 - HAWP is public; origin is `https://github.com/sentzunhat/human-ai-workflow-protocol.git`.
-- `feature/marketing` was created from verified `origin/development` and pushed after approval. Remote tip equals local tip `66bea39d22bcccc967bfc32ae549fe5674515eed`; `main` remained at `846233d2e92b77cc7de1e81c73b103aa5bad4ecc`.
+- `feature/marketing` was created from verified `origin/development` and pushed after approval; each subsequent feature-branch update was SHA-verified against origin. `main` remained at `846233d2e92b77cc7de1e81c73b103aa5bad4ecc` at the latest remote check.
 - HAWP has open PRs #47 (`feature/website-improvements`) and #46 (`feature/mcp-providers`). Zacatl has open PR #183 from `zacatl-social-card-verification`.
 - HAWP website `npm run check` and `npm run build` passed under Node 24 in the existing review worktree. Local preview `/` and `/social-card.png` returned HTTP 200; canonical and social metadata were present; the three built PNG variants were 1200×630.
 - Website workflow only deploys on pushes to `main`; feature branch pushes create a static preview artifact. No workflow was run or changed.
