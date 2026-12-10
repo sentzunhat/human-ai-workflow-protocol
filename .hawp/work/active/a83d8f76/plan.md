@@ -15,17 +15,19 @@
 
 > Follow-up: Continue until marketing is reconciled and AI approves any eligible source-branch deletions.
 
+> Follow-up: Continue reconciliation and cleanup; no push to `main` and no PR.
+
 ## Intake Summary
 
-Investigated HAWP and Zacatl branch/worktree/PR state, card drafts, rights records, website migration dependencies, and build preview. The approved local scope branch was pushed and SHA-verified. The HAWP draft pack is already present through the development baseline and remains clearly separated from public defaults. Its embedded rights fields are empty/unknown. HAWP metadata work depends on a wider React website migration that changes rendering and current card placement. Continue evidence-based reconciliation without pushing `main`, opening a PR, deploying, or deleting source branches.
+Investigated HAWP and Zacatl branch/worktree/PR state, card drafts, rights records, website migration dependencies, and build preview. The approved local scope branch was pushed and SHA-verified. The HAWP draft pack is already present through the development baseline and remains clearly separated from public defaults. Its embedded rights fields are empty/unknown. The user later directed relevant sibling-branch reconciliation; the React website and alt-text metadata are now selectively integrated on `feature/marketing`. Continue without pushing `main`, opening a PR, deploying, or deleting excluded source branches.
 
 ## Current Context
 
 - HAWP `feature/marketing` is published and tracks `origin/feature/marketing`, based on `origin/development` `055b82753d039ee18d68f05d2b69b6f40ffef6ab`. The complete HAWP draft bundle is present in its tree through the baseline, not as a new asset delta.
-- HAWP `feature/website-improvements` local review tip is `ca4e6a77b830a23c898ac6db1dced23f9ea7475b`; remote PR #47 tip is `aa1fec6f2d215afc78785c666645420fe748c4bf`. Local tip includes three review/evidence commits beyond the remote and has an active worktree/open PR, so it is excluded from cleanup.
+- HAWP `feature/website-improvements` local review tip is `ca4e6a77b830a23c898ac6db1dced23f9ea7475b`; remote PR #47 tip is `aa1fec6f2d215afc78785c666645420fe748c4bf`. The React site tree and alt-text metadata are selectively integrated into `feature/marketing`, but the Pages workflow and some source-branch bookkeeping/evidence deltas are not. The source branch also has an active worktree and open PR, so it remains excluded from cleanup.
 - HAWP card projects, exports, editable files, screenshots, and walkthrough already exist under `docs/assets/social-cards/drafts/2026-12-10-hawp/` on `origin/development`, and are inherited into `feature/marketing`. All 11 SHA256 entries verify; both PNGs are 1200×630. Both variants declare the vector art was generated from CSS/SVG paths without third-party images, but rights status is `unknown` and `sourceUrl`, `licenseName`, `licenseUrl`, and `creditLine` are empty. The screenshots show the Studio UI and card only. This authorship statement does not establish a license or public-use permission.
 - Zacatl `zacatl-social-card-verification` local tip is `ead70df485153c1b803ead1529bf82959bb1f120`; remote open PR #183 tip is `17bd6e67b1…`. Both Zacatl variants also declare CSS/SVG-path artwork without third-party images, but their rights status is `unknown` and the source/license/credit fields are empty; its README says rights are pending normal review. Its changes are cross-repository and are not candidates for import into HAWP.
-- The HAWP metadata alt-text fix (`bca3e098`) edits `website/index.html`, which depends on the React static-site migration on `feature/website-improvements`. The migration alters site rendering and social image placement/defaults, so it is held for explicit scope review.
+- The HAWP metadata alt-text fix (`bca3e098`) edits `website/index.html`, which depends on the React static-site migration. The user subsequently directed reconciliation of relevant sibling branches into `feature/marketing`; the site source and alt-text metadata are now integrated there. The workflow file was excluded to preserve deployment settings. The existing site default image is unchanged from the source website baseline; duplicate draft variants remain in the inherited docs draft folder.
 
 ## Initial Analysis
 
@@ -43,17 +45,16 @@ Investigated HAWP and Zacatl branch/worktree/PR state, card drafts, rights recor
 **Inferred (not yet proven):**
 
 - The missing metadata may be a record-keeping gap rather than evidence of third-party material. The available repository data cannot establish that; public distribution remains unsafe until provenance is supplied.
-- Importing the full HAWP website migration may be the intended eventual website path, but that is a broader behavior change and has not been accepted as part of this scoped reconciliation.
 
 **Likely scope:**
 
 - HAWP: source-proven Tlahcuiloa projects, light/dark exports, narrowly scoped metadata, and public-safe review evidence.
-- Excluded: changing current public defaults; the broader website migration until explicitly scoped; Zacatl artifacts (different repository); ZIP contents; private notes; personal screenshots; credentials; assets without established public-use rights.
+- Excluded: changing current public defaults or deployment workflow/settings; Zacatl artifacts (different repository); ZIP contents; private notes; personal screenshots; credentials; assets without established public-use rights. The React website source itself is now included as a local feature-branch preview.
 
 ## Risk + Review Gate
 
 **Risk:** medium. This concerns public-facing artwork, metadata, and a substantial static-site migration.
-**Gate:** review first for the migration, any public-default change, and any artwork whose public-use rights are not established. Continue read-only provenance tracing and local branch documentation while held.
+**Gate:** the user authorized reconciling relevant sibling work into `feature/marketing`; keep deployment configuration, the current website card, public defaults, and rights-unclear art protected. Rights promotion and any deployment still require separate review.
 
 ## AI Cleanup Decision
 
@@ -71,14 +72,14 @@ The deletion candidate list is empty. All tips and worktrees were checked on 202
 
 1. Preserve `main`, `development`, current public share cards, and deployment settings. Work only on `feature/marketing`.
 2. Keep the existing HAWP draft pack in its draft folder as inherited from development. Do not promote it to a website/default card or add/copy uncertain assets until public-use rights are directly established.
-3. Keep the `website/index.html` alt-text change held until the wider migration is accepted as in scope; if it remains out of scope, retain the fix on its source branch and document the dependency.
-4. After a rights and site-scope decision, import only approved HAWP artifacts, build the actual local preview, verify public URLs/metadata/dimensions, and commit the exact diff.
-5. Do not open a PR or push `main`. A push to `feature/marketing` requires the reviewed local diff and SHA to be presented first. Never delete source branches during this item without a separately approved exact deletion list and a fresh tip check.
+3. Keep the `website/index.html` alt-text metadata with the React site source. Preserve the existing `website/static/social-card.png` byte-for-byte, and keep duplicate light/dark draft exports out of website static assets. Do not import or change `.github/workflows/website.yml`.
+4. Build and inspect the integrated site locally; verify URLs, metadata, current-default image dimensions, and that no deployment workflow/default-art change entered the diff. This has now been completed locally; see the status report.
+5. Do not open a PR, deploy, or push `main`. Push only reviewed updates to `feature/marketing`. Never delete source branches while they have active worktrees or open PRs; any later deletion requires the exact eligible list and fresh tip/worktree/PR checks.
 
 **Options considered:**
 
-- A. Import the full site migration and promote cards now: rejected because it changes site rendering/defaults and rights remain unknown. The HAWP draft pack is already in the branch baseline and stays isolated from defaults.
-- B. Hold all uncertain artwork and the dependent metadata patch, preserve the reviewed source refs and evidence, then resume with explicit rights/scope evidence: recommended. This keeps public-use decisions evidence-based and avoids silently importing the migration.
+- A. Import the entire website source branch including Pages workflow and duplicate card variants: rejected because it changes deployment configuration and brings rights-unclear duplicate assets into website static paths.
+- B. Reconcile the React site and alt-text metadata into `feature/marketing`, while excluding the Pages workflow and duplicate rights-unclear card variants: recommended and now implemented. Keep the new light/dark art as drafts pending rights review.
 
 ## Verification
 
@@ -88,12 +89,14 @@ The deletion candidate list is empty. All tips and worktrees were checked on 202
 
 ## Backlog + Plan Link
 
-**Status now:** plan-ready
+**Status now:** in-progress
 **Plan file:** `.hawp/work/active/a83d8f76/plan.md`
 
 ## Next Step
 
 - [x] Investigation recorded above
 - [x] Plan written and options evaluated
-- [ ] Obtain asset-rights provenance and decide website-migration scope
-- [ ] Resume scoped artifact reconciliation and preview after evidence clears the gate
+- [x] Reconcile the React website tree and alt-text metadata into `feature/marketing`, preserving the existing default card and omitting the Pages workflow
+- [x] Build and inspect the local preview; verify metadata, URLs, and image size
+- [ ] Obtain asset-rights provenance before promoting the light/dark card drafts
+- [ ] Reassess source-branch cleanup when active worktrees and open PRs have been resolved
