@@ -68,6 +68,16 @@ No branch is approved for deletion at this checkpoint. The exact eligibility che
 
 The deletion candidate list is empty. All tips and worktrees were checked on 2026-12-10; any later cleanup requires a fresh tip/worktree/PR audit.
 
+## HAWP rights and cleanup follow-up
+
+**Direct evidence, 2026-12-10:** The local website review tip `ca4e6a77b830a23c898ac6db1dced23f9ea7475b` is three commits ahead of `origin/feature/website-improvements` `aa1fec6f2d215afc78785c666645420fe748c4bf`. Git detects the light/dark PNGs, project JSONs, SVG backgrounds, Studio captures and walkthrough as byte-identical to files already in the inherited draft folder. The alt text is in the marketing website. The remaining source-only items include the Pages workflow and duplicate website copies; preserve the workflow exclusion and draft placement.
+
+The two projects label their embedded image assets `unknown` / `needs_review`, name the creator only as “Original project-local vector artwork”, and leave source, license and credit fields blank. Their notes claim original CSS/SVG paths without third-party images; the adjacent SVGs use local fragment references, and the projects select `sans` typography. This supports an origin claim, but does not identify the rights holder, grant permission, identify the font used to render the exports, or establish rights in the rendered pixels. Commit author metadata alone is not proof of ownership.
+
+**Resolution needed:** Identify the actual creator and rights holder of each background and confirm that any source material is authorized for public repository distribution and intended social use. Record the grant or applicable license and attribution terms in a public-safe provenance record and the project metadata. Identify the actual font and renderer environment used for the existing exports and verify its applicable use terms; otherwise regenerate using a font with documented permission, record the exact source and license, and compare the resulting exports. Separately obtain design approval before selecting either draft as a default. Keep private supporting documents outside the public repository. Existing draft assets are already present on public development and marketing refs; draft status does not make those files private.
+
+**Cleanup:** `agent/hawp-social-card-drafts-20261210` at `055b82753d039ee18d68f05d2b69b6f40ffef6ab` is contained in marketing and has recovery at `origin/development` at the same SHA, but its worktree remains active, making it ineligible under the requested rules. `feature/website-improvements` has an active worktree, open PR #47, and source-only workflow/other changes; neither its local nor remote ref is eligible. `feature/mcp-providers` has active worktree and PR #46; the checkpoint branch has an active worktree and separate work. Do not remove worktrees or close PRs merely to make branches eligible. Recheck refs, worktrees and PRs and obtain approval of an exact deletion list before any deletion.
+
 ## Plan
 
 1. Preserve `main`, `development`, current public share cards, and deployment settings. Work only on `feature/marketing`.
