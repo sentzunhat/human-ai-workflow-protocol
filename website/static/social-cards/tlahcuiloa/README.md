@@ -4,4 +4,4 @@ These are light and dark 1200×630 social-preview variants built as editable Tla
 
 The v11 Mochilada App Store ZIP was consulted only for general composition cues (quiet editorial spacing, restrained palette, and fine-line geometry). No ZIP screenshots, personal archive content, or text were copied. HAWP claims reuse the already-published site wording; this pack does not make new product or ranking claims. Artwork was authored for these drafts; external font/image assets were not embedded. Image-rights records are deliberately marked unknown pending normal review.
 
-Exports were rendered at exactly 1200×630 using Tlahcuiloa's shared social-post renderer and validated as clean PNGs. Review before changing any public default.
+Both saved JSON projects were opened and saved in Tlahcuiloa Social Studio; the Studio PNG export was checked at exactly 1200×630. Studio canvas captures and a short walkthrough are in the HAWP work-evidence folder. Review before changing any public default.
