@@ -19,10 +19,10 @@ Investigated HAWP and Zacatl branch/worktree/PR state, card drafts, rights recor
 
 ## Current Context
 
-- HAWP `feature/marketing` is published at `39e9ed7ec0d406664e4263a48e39908a9d708556`, based on `origin/development` `055b82753d039ee18d68f05d2b69b6f40ffef6ab`.
+- HAWP `feature/marketing` is published at `94d7849c5388fa687f83bfa062ad94efcfea526a`, based on `origin/development` `055b82753d039ee18d68f05d2b69b6f40ffef6ab`.
 - HAWP `feature/website-improvements` local review tip is `ca4e6a77b830a23c898ac6db1dced23f9ea7475b`; remote PR #47 tip is `aa1fec6f2d215afc78785c666645420fe748c4bf`. Local tip includes three review/evidence commits beyond the remote.
-- HAWP card projects are in development draft history and the feature branch. Their `rights.sourceUrl`, `rights.licenseName`, `rights.licenseUrl`, and `rights.creditLine` values are empty. In-repo search found no separate records for their asset IDs.
-- Zacatl `zacatl-social-card-verification` local tip is `ead70df485153c1b803ead1529bf82959bb1f120`; remote open PR #183 tip is `17bd6e67b1…`. Its project rights fields are likewise empty, and the README says image rights are unknown. Its changes are cross-repository and are not candidates for import into HAWP.
+- HAWP card projects are in development draft history and the feature branch. Both variants declare the vector artwork was generated from CSS/SVG paths without third-party images, but their rights status is `unknown` and `sourceUrl`, `licenseName`, `licenseUrl`, and `creditLine` are empty. In-repo search found no separate records for their asset IDs. This authorship statement does not establish a license or public-use permission.
+- Zacatl `zacatl-social-card-verification` local tip is `ead70df485153c1b803ead1529bf82959bb1f120`; remote open PR #183 tip is `17bd6e67b1…`. Both Zacatl variants also declare CSS/SVG-path artwork without third-party images, but their rights status is `unknown` and the source/license/credit fields are empty; its README says rights are pending normal review. Its changes are cross-repository and are not candidates for import into HAWP.
 - The HAWP metadata alt-text fix (`bca3e098`) edits `website/index.html`, which depends on the React static-site migration on `feature/website-improvements`. The migration alters site rendering and social image placement/defaults, so it is held for explicit scope review.
 
 ## Initial Analysis
@@ -34,7 +34,8 @@ Investigated HAWP and Zacatl branch/worktree/PR state, card drafts, rights recor
 - HAWP has open PRs #47 (`feature/website-improvements`) and #46 (`feature/mcp-providers`). Zacatl has open PR #183 from `zacatl-social-card-verification`.
 - HAWP website `npm run check` and `npm run build` passed under Node 24 in the existing review worktree. Local preview `/` and `/social-card.png` returned HTTP 200; canonical and social metadata were present; the three built PNG variants were 1200×630.
 - Website workflow only deploys on pushes to `main`; feature branch pushes create a static preview artifact. No workflow was run or changed.
-- Both HAWP and Zacatl Tlahcuiloa card JSON rights metadata leaves source URL, license name/URL, and credit line blank. Searching the draft trees by the embedded asset IDs found no other source record.
+- HAWP and Zacatl card JSONs all set the image rights status to `unknown`; source URL, license name/URL, and credit line are blank. Their modification notes describe vector artwork generated from CSS/SVG paths without third-party images, but do not identify a license or public-use grant. Searching the inspected draft trees by the embedded asset IDs found no separate source record.
+- Tlahcuiloa current development source at `5eddccc` filters attribution metadata to rights marked `confirmed`; its UI labels unconfirmed attribution as not included in exports. This confirms unreviewed assets do not contribute confirmed attribution metadata, but it neither licenses the pixels nor proves the image itself is excluded from exports.
 - Current public cards and deployment settings were not changed. No PR was opened and no source branch was deleted.
 
 **Inferred (not yet proven):**
@@ -68,7 +69,7 @@ Investigated HAWP and Zacatl branch/worktree/PR state, card drafts, rights recor
 ## Verification
 
 - Local website checks and preview evidence are recorded in `.hawp/work/status/2026/12/10/0bd18473/status.md`.
-- Rights metadata and source-ID trace are directly inspectable in the HAWP and Zacatl Tlahcuiloa JSON files on their review branches. No public-use provenance record was found in the inspected draft trees.
+- Rights metadata and source-ID trace are directly inspectable in the HAWP and Zacatl Tlahcuiloa JSON files on their review branches. The modification notes claim original vector artwork without third-party images, while rights status remains unknown; no public-use license/provenance record was found in the inspected draft trees. Tlahcuiloa development source filters unconfirmed assets out of attribution metadata.
 - Live hosted deployment, browser screenshot, social crawler rendering, and asset-license ownership remain unverified.
 
 ## Backlog + Plan Link

@@ -4,7 +4,7 @@
 Reconcile reviewed public marketing assets into an isolated `feature/marketing` branch without changing public defaults, deployment settings, or remote branches. This report records the investigation, provenance findings, and remaining review decisions.
 
 #### Current State
-`feature/marketing` is published at `39e9ed7e`, based on `055b8275` (`origin/development`), with no marketing assets imported. The reviewed visual packs contain unresolved rights declarations, and website metadata depends on a wider website migration. The approved `feature/marketing` push was verified at `39e9ed7e`; no deployment, deletion, or public-default change occurred.
+`feature/marketing` is published at `94d7849c`, based on `055b8275` (`origin/development`), with no marketing assets imported. The reviewed visual packs contain unresolved rights declarations, and website metadata depends on a wider website migration. The approved `feature/marketing` push was verified at `39e9ed7e`; no deployment, deletion, or public-default change occurred.
 
 #### What Was Inspected
 - HAWP repository visibility, remotes, local and remote refs, PRs, worktrees, and workflows.
@@ -13,13 +13,13 @@ Reconcile reviewed public marketing assets into an isolated `feature/marketing` 
 - HAWP website metadata, build scripts, and card project rights records.
 
 #### What Changed
-Created `feature/marketing` from verified `origin/development`, added this status report, and created the active HAWP improvement item `a83d8f76` with investigation and plan. The status report, active work item, and backlog index are the branch changes; no website or card assets are included.
+Created `feature/marketing` from verified `origin/development`, added this status report, and created the active HAWP improvement item `a83d8f76` with investigation and plan. Subsequent rights tracing refined the status report: authored-vector notes exist, but rights remain unknown, and Tlahcuiloa omits unconfirmed rights from attribution metadata. The status report, active work item, and backlog index are the branch changes; no website or card assets are included.
 
 #### What Was Directly Verified
 - HAWP is public. Origin is `https://github.com/sentzunhat/human-ai-workflow-protocol.git`.
 - HAWP open PRs are #47 (`feature/website-improvements`, head `aa1fec6f`, base `main`) and #46 (`feature/mcp-providers`, head `220a12fd`, base `main`).
 - HAWP website source worktree is active at local `ca4e6a77`, three commits ahead of remote `aa1fec6f`. Its unique tip adds Tlahcuiloa export/evidence recording. The local alt-text fix is commit `bca3e098`; it touches only `website/index.html`, which is absent from HAWP `main` and `development`.
-- HAWP editable project rights metadata has blank `sourceUrl`, `licenseName`, `licenseUrl`, and `creditLine` fields for both theme variants; Zacatl projects have the same blanks. A search of the inspected draft trees by all four embedded asset IDs found no separate provenance records.
+- HAWP and Zacatl editable projects set image rights to `unknown`, with blank `sourceUrl`, `licenseName`, `licenseUrl`, and `creditLine` fields. Their notes say the vector artwork was generated from CSS/SVG paths without third-party images, but provide no license/public-use grant. Searching the inspected draft trees by all four asset IDs found no separate provenance records. Tlahcuiloa development source at `5eddccc` exports attribution metadata only for `confirmed` assets; that does not establish permission to publish the image itself.
 - The website workflow on the migration branch runs for PRs touching `website/**` or the workflow file and pushes to `main` or `feature/website-improvements`; a feature-branch push uploads a static preview artifact, while only a `main` push deploys Pages. Workflow dispatch is also enabled. No workflow or deployment settings were changed.
 - HAWP development already contains duplicate draft cards and Tlahcuiloa projects under `docs/assets/social-cards/drafts/2026-12-10-hawp/`. Its README says drafts only and records external font/image rights as unknown; local `feature/website-improvements` moves/copies variants into `website/static/` and changes the default social image.
 - Zacatl is public. Its card review branch is local `ead70df4` (one commit ahead of remote `17bd6e67`); review history includes `c8124b5d` and `17bd6e67`. Open PR #183 uses remote head `17bd6e67` to `main`; local tip includes unpushed draft changes. Zacatl's card README records image-rights status as unknown.
