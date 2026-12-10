@@ -63,7 +63,7 @@ No branch is approved for deletion at this checkpoint. The exact eligibility che
 - HAWP `agent/hawp-social-card-drafts-20261210` (`055b82753d039ee18d68f05d2b69b6f40ffef6ab`) is fully represented in the marketing baseline, but its worktree `/private/tmp/hawp-social-drafts` is active and is explicitly excluded.
 - HAWP `feature/website-improvements` local `ca4e6a77b830a23c898ac6db1dced23f9ea7475b` / remote `aa1fec6f2d215afc78785c666645420fe748c4bf` has open PR #47, active worktree, and unique migration/metadata changes.
 - Zacatl `zacatl-social-card-verification` local `ead70df485153c1b803ead1529bf82959bb1f120` / remote `17bd6e67b1e5dc7bddd9cdaf5211f7f618b7b22c` has open PR #183, active worktree, and unpushed card work.
-- Zacatl agent branches `agent/zacatl-cards-20261210` (`2413bd1a0621a7b42cffe1192767b91f193cca14`) and `agent/zacatl-dev-candidate-20261210` (`e1fcba6032d3e7b53ed8a02fcbd487b7bfb9aba8`) have active worktrees and unresolved/unique work.
+- Zacatl `agent/zacatl-cards-20261210` (`2413bd1a0621a7b42cffe1192767b91f193cca14`) has an active worktree and unresolved/unique work. `agent/zacatl-dev-candidate-20261210` (`e1fcba6032d3e7b53ed8a02fcbd487b7bfb9aba8`) is a local-only ref equal to Zacatl `origin/development`; it has no active worktree or matching remote agent ref. Its content is represented in Zacatl development, but it is not part of HAWP `feature/marketing`, so it is outside this cleanup target.
 - Zacatl already has `feature/marketing` at `da60f39888eb8b1c01e42f74396436a376bb2014` in an active worktree; it is an integration branch and excluded.
 
 The deletion candidate list is empty. All tips and worktrees were checked on 2026-12-10; any later cleanup requires a fresh tip/worktree/PR audit.
