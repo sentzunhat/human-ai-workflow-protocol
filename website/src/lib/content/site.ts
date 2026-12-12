@@ -73,8 +73,8 @@ export const protocolFields = [
 export const providers = ['Claude Code', 'GitHub Copilot', 'Codex', 'Cursor', 'Continue'] as const;
 
 export const benchmarkMetrics = [
-  ['19%', 'aggregate context-shaping token reduction across the 10-query benchmark, with dense cases saving up to 38%.'],
-  ['95%', 'downstream token reduction across the 9 successful v0.0.24 Ollama intake-shaping benchmark runs.'],
+  ['23%', 'weighted context-shaping token reduction across all 10 queries; dense cases saved up to 40%.'],
+  ['95%', 'weighted downstream token reduction across 9 successful v0.0.24 Ollama queries; 1 of 10 did not complete.'],
   ['<1 ms', 'lexical search latency in the current kit benchmark; hybrid search measured 72 ms with 10/10 reported quality.']
 ] as const;
 
