@@ -121,3 +121,12 @@ The two projects label their embedded image assets `unknown` / `needs_review`, n
 **Local verification:** With Node 24, `npm ci --ignore-scripts`, `npm run check`, and `npm run build` passed. The static preview returned HTTP 200 for `/`, `/social-card.png`, `/favicon.svg`, `/llms.txt`, and `/robots.txt`; the PNG is 1200×630. A 1920×1080 screenshot was captured in headless Chrome using a fresh profile. This proves only the local preview, not a live deployment, crawl, indexing, or card-crawler result. `npm ci` reported two high-severity dependency findings; no dependency changes were made because this item is SEO/social-card scoped.
 
 **Next gate:** Confirm the real public hosting URL (or configure/verify the chosen domain and HTTPS) and establish card/font rights. Only then restore absolute canonical/social image metadata, regenerate a sitemap for the verified host, and run live crawler checks. No external site or GitHub settings were changed.
+
+
+## Booklet-inspired HAWP name note — 2026-12-12
+
+**Reference candidates:** The Sentzunhat site has a reusable interactive `SectionBooklet` component and an isolated `sliding-section-booklet` example. For HAWP, use the example's editorial section rhythm (semantic content, generous inset, eyebrow, clear heading, concise copy) rather than importing its horizontal swipe/arrow behavior. This keeps HAWP's existing static, anchored story and nav intact. The reference checkout was inspected read-only.
+
+**Change:** Add one compact two-column “Behind the name” note inside the existing Protocol section, before the existing five field cards. Stack it on narrow screens. Its only accent is the existing `--hawp-red` token, which remains unchanged for light and dark themes. No existing sections, links, copy, or IDs are removed; no images, external assets, canonical URL, or social metadata are added.
+
+**Name copy:** “Human-AI” names the collaboration; “Workflow Protocol” names the shared shape of the work. HAWP keeps the request, context, mission, constraints, and expected output with the project, so intent can carry into the next agent or session. This is grounded in the HAWP README and v0.1 kit description; it makes no claim about linguistic origin, pronunciation, or history.

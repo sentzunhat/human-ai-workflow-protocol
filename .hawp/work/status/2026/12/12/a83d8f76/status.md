@@ -39,3 +39,12 @@ Owner confirmation of the actual intended public host and the rights holder/lice
 
 #### Suggested Next Step
 After host and rights are established, restore canonical/social image URLs from verified endpoints, rebuild the sitemap for that origin, and run live crawler validation. Until then, retain the current card assets only as local/review material and avoid publishing them as site defaults.
+
+
+#### Follow-up: booklet-style HAWP story note
+
+**Reference decision:** Read the Sentzunhat React `SectionBooklet` component and isolated `sliding-section-booklet` example without editing that checkout. Reused only the semantic editorial treatment: concise section, clear eyebrow and oversized title, generous inset, and a split layout that stacks on mobile. Did not port the horizontal slide/swipe mechanics into HAWP's static anchored page.
+
+**What changed:** Added a single “Behind the name” note inside the existing Protocol section, ahead of the five fields. The paragraph expands HAWP and explains the collaboration/work-shape meaning from the HAWP README and v0.1 docs; no origin, pronunciation, or history claim was invented. It uses the existing `--hawp-red` token; no existing navigation, content, URLs, metadata, or assets were removed or added.
+
+**Local review:** Node 24 `npm run check` and `npm run build` passed after the change. Reviewed local built preview in fresh isolated headless Chrome profile at 1920×1080 in both light and dark themes; the inserted note and preserved five-field row are visible. Screenshots were saved privately to Library as `hawp-behind-name-light-1920x1080.png` and `hawp-behind-name-dark-1920x1080.png`. No host, remote, signed-in Chrome, or production was accessed.

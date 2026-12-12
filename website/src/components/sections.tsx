@@ -76,6 +76,26 @@ export function Protocol() {
           HAWP keeps the protocol intentionally small. The artifact remains
           readable by humans, useful to agents, and portable across tools.
         </p>
+        <aside
+          aria-labelledby="behind-the-name-title"
+          className="mt-10 grid gap-5 border-y border-[var(--hawp-line)] py-7 sm:grid-cols-[.85fr_1.15fr] sm:items-start sm:gap-10 sm:py-8"
+        >
+          <div className="border-l-2 border-[var(--hawp-red)] pl-5 sm:pl-6">
+            <Eyebrow>Behind the name</Eyebrow>
+            <h3
+              id="behind-the-name-title"
+              className="mt-3 max-w-[18ch] text-2xl font-semibold tracking-[-0.03em] text-[var(--hawp-ink)] sm:text-3xl"
+            >
+              Human-AI Workflow Protocol
+            </h3>
+          </div>
+          <p className="max-w-2xl text-base leading-7 text-[var(--hawp-muted)]">
+            “Human-AI” names the collaboration; “Workflow Protocol” names the
+            shared shape of the work. HAWP keeps the request, context, mission,
+            constraints, and expected output with the project, so intent can
+            carry into the next agent or session.
+          </p>
+        </aside>
         <div className="mt-12 grid gap-3 md:grid-cols-2 lg:grid-cols-5">
           {protocolFields.map((f) => (
             <article
