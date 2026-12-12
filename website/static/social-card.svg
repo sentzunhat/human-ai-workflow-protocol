@@ -21,19 +21,21 @@
     <circle r="164" fill="none" stroke="#3a2b2e"/>
     <circle r="121" fill="none" stroke="#3a2b2e"/>
     <circle r="79" fill="none" stroke="#3a2b2e" stroke-dasharray="5 7"/>
-    <g fill="none" stroke="#d7a48b" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-34-64 C-69-91-89-111-116-128" stroke-width="2.4"/>
-      <path d="M34-64 C69-91 89-111 116-128" stroke-width="2.4"/>
-      <path d="M45 48 C74 76 92 91 112 112" stroke-width="2.4"/>
-      <path d="M-45 48 C-74 76-92 91-112 112" stroke-width="2.4"/>
+    <g id="field-connections" fill="none" stroke="#d7a48b" stroke-width="2.8" stroke-linecap="round">
+      <path d="M0 0 C8.04 -45.56 8.04 -88.44 0.00 -134.00"/>
+      <path d="M0 0 C38.26 -21.50 76.85 -33.29 120.60 -36.85"/>
+      <path d="M0 0 C22.60 47.15 49.40 87.88 83.75 127.30"/>
+      <path d="M0 0 C-22.60 47.15 -49.40 87.88 -83.75 127.30"/>
+      <path d="M0 0 C-38.26 -21.50 -76.85 -33.29 -120.60 -36.85"/>
     </g>
-    <g fill="#151112" stroke="#e5b9a2" stroke-width="2.8">
-      <circle cx="-116" cy="-128" r="8"/>
-      <circle cx="116" cy="-128" r="8"/>
-      <circle cx="112" cy="112" r="8"/>
-      <circle cx="-112" cy="112" r="8"/>
+    <g id="field-nodes" fill="#151112" stroke="#e5b9a2" stroke-width="3">
+      <circle cx="0.00" cy="-134.00" r="8"><title>Input</title></circle>
+      <circle cx="120.60" cy="-36.85" r="8"><title>Context</title></circle>
+      <circle cx="83.75" cy="127.30" r="8"><title>Mission</title></circle>
+      <circle cx="-83.75" cy="127.30" r="8"><title>Constraints</title></circle>
+      <circle cx="-120.60" cy="-36.85" r="8"><title>Output</title></circle>
     </g>
     <path d="M0-77 73.1-23.9 45.2 62.2h-90.4L-73.1-23.9Z" fill="#151112" stroke="#e5b9a2" stroke-width="3.2" stroke-linejoin="round"/>
-    <circle r="8" fill="#d7a48b"/>
+    <text x="0" y="6" text-anchor="middle" fill="#e5b9a2" font-family="Inter,system-ui,sans-serif" font-size="19" font-weight="700" letter-spacing="2.5">WORK</text>
   </g>
 </svg>
