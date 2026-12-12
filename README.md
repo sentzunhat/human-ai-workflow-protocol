@@ -223,8 +223,12 @@ Current search benchmarks against the kit include:
 | Semantic (vector-only) | 479 ms | 9 / 10 |
 
 Context shaping removes near-duplicate retrieval results before they reach the
-model. The current evidence records **19% total token reduction** across the
-10-query benchmark run, with dense query cases saving up to **38%**.
+model. In the 10-query benchmark, shaping saved **23% of total tokens** overall
+(weighted by raw token count; the unweighted mean of per-query savings was
+**19%**). The densest query saved **40%**. See the [full context-shaping
+results](benchmark/runs/2026-09-11-search-token-savings.md). In the downstream
+Ollama run, the weighted reduction was **95% across 9 completed queries**; one
+of 10 queries did not complete ([results](benchmark/runs/2026-09-12-downstream-token-savings-ollama.md)).
 
 Full benchmark details: [benchmark/README.md](benchmark/README.md). Release
 evidence lives under [`.hawp/work/evidence/`](.hawp/work/evidence/).
