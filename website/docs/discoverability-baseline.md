@@ -133,7 +133,7 @@ Record:
 - referring sites
 - popular paths
 - stars, forks, watchers
-- Search Console impressions, clicks, indexed pages, and average position for hawp.online
+- Search Console impressions, clicks, indexed pages, and average position for the owner-verified canonical host (the proposed `hawp.online` domain is not yet verified)
 - branded query visibility for HAWP, Human-AI Workflow Protocol, and HAWP AI agents
 
 Keep the launch window clean: publish the website, then set the repository

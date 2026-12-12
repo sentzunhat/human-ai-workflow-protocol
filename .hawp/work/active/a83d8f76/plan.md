@@ -110,3 +110,14 @@ The two projects label their embedded image assets `unknown` / `needs_review`, n
 - [x] Build and inspect the local preview; verify metadata, URLs, and image size
 - [ ] Obtain asset-rights provenance before promoting the light/dark card drafts
 - [ ] Reassess source-branch cleanup when active worktrees and open PRs have been resolved
+
+
+## Current hosting and metadata recheck — 2026-12-12
+
+**Direct evidence:** On the current `feature/marketing` worktree (`179d33c3`, clean before this continuation), `hawp.online` could not be resolved from the Mac; `https://sentzunhat.github.io/human-ai-workflow-protocol/` returned HTTP 404. The GitHub repository page and its raw feature-branch social-card PNG both returned HTTP 200, but neither is the marketing website's canonical destination. The exact canonical/hosting destination is therefore not verified.
+
+**Decision:** Remove stale `hawp.online` URLs from crawler-facing page metadata and `llms.txt`; omit the sitemap and its robots declaration until a canonical host is verified. Keep useful text metadata, structured SoftwareSourceCode data pointing to the verified GitHub repository, and the existing static PNG. Change no image pixels, add no alternate card art, and do not promote the light/dark Tlahcuiloa draft variants: their project records still show unknown rights and blank source/license/credit fields.
+
+**Local verification:** With Node 24, `npm ci --ignore-scripts`, `npm run check`, and `npm run build` passed. The static preview returned HTTP 200 for `/`, `/social-card.png`, `/favicon.svg`, `/llms.txt`, and `/robots.txt`; the PNG is 1200×630. A 1920×1080 screenshot was captured in headless Chrome using a fresh profile. This proves only the local preview, not a live deployment, crawl, indexing, or card-crawler result. `npm ci` reported two high-severity dependency findings; no dependency changes were made because this item is SEO/social-card scoped.
+
+**Next gate:** Confirm the real public hosting URL (or configure/verify the chosen domain and HTTPS) and establish card/font rights. Only then restore absolute canonical/social image metadata, regenerate a sitemap for the verified host, and run live crawler checks. No external site or GitHub settings were changed.

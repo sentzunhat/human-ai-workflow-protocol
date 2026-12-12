@@ -1,6 +1,6 @@
 # HAWP: Human-AI Workflow Protocol
 
-> Canonical website: https://hawp.online/
+> Website host and canonical URL are not established yet; see the verified GitHub sources below.
 
 HAWP is an open-source, Markdown-first workflow protocol and Go CLI for
 shaping AI agent work before execution. It preserves intent, context,
@@ -31,7 +31,6 @@ execute it.
 
 ## Optional
 
-- [HAWP website](https://hawp.online/): Human-readable product overview and current release downloads.
 - [HAWP releases](https://github.com/sentzunhat/human-ai-workflow-protocol/releases): Published CLI binaries and release notes.
 - [HAWP discussions](https://github.com/sentzunhat/human-ai-workflow-protocol/discussions): Community questions and project discussion.
 

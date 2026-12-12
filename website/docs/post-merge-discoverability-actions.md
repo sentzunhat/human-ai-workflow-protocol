@@ -6,6 +6,10 @@ This document records the repository and domain actions that are intentionally
 deferred until the website pull request is merged. They are administrative or
 external-state changes, so they cannot be proven by the website build alone.
 
+## Current hosting status (2026-12-12)
+
+`hawp.online` remains a proposed domain, not a verified live site. A direct check from the review Mac could not resolve its hostname, and the GitHub Pages project URL returned HTTP 404. No repository Pages settings, DNS, or hosting were changed. Until the owner confirms the public destination and its HTTPS response, do not publish canonical, Open Graph URL/image, sitemap, or `llms.txt` website links for it. The local social-card asset remains unchanged and is not advertised as a live image URL.
+
 ## Why these actions are deferred
 
 The website branch can ship the public HTML, metadata, crawl instructions, and

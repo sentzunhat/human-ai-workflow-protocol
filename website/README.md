@@ -1,6 +1,6 @@
 # HAWP website
 
-Static marketing and documentation entry point for `hawp.online`.
+Static marketing and documentation site source. `hawp.online` is only a proposed host; do not treat it as live or canonical until hosting and DNS are verified.
 
 ## Stack
 
@@ -26,14 +26,14 @@ This feature branch carries the website source and local build commands. It does
 The landing page includes:
 
 - static prerendered HTML
-- canonical URL and descriptive title/description
-- Open Graph/Twitter metadata
+- descriptive title/description (canonical URL withheld until the public host is verified)
+- Open Graph/Twitter text metadata; image URLs are withheld until a public canonical host and image rights are verified
 - `SoftwareSourceCode` JSON-LD
 - `robots.txt`
-- `sitemap.xml`
-- `llms.txt` with a concise, human-readable project summary and canonical links
+- `llms.txt` with a concise, human-readable project summary and verified source links
+- no sitemap until a public canonical host is verified
 - semantic headings and crawlable links
-- JSON-LD for the website, software source, page, and FAQ content
+- JSON-LD for SoftwareSourceCode and FAQ content; `WebSite` and `WebPage` URL metadata waits for a verified canonical host
 
 Repository settings that cannot be changed from this branch are recorded in
 [`docs/post-merge-discoverability-actions.md`](./docs/post-merge-discoverability-actions.md).
