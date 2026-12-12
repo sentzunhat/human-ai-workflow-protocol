@@ -21,6 +21,19 @@
     <circle r="164" fill="none" stroke="#3a2b2e"/>
     <circle r="121" fill="none" stroke="#3a2b2e"/>
     <circle r="79" fill="none" stroke="#3a2b2e" stroke-dasharray="5 7"/>
-    <path d="M0-77 73.1-23.9 45.2 62.2h-90.4L-73.1-23.9Z" fill="none" stroke="#c58a6d" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="none" stroke="#d7a48b" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-34-64 C-69-91-89-111-116-128" stroke-width="2.4"/>
+      <path d="M34-64 C69-91 89-111 116-128" stroke-width="2.4"/>
+      <path d="M45 48 C74 76 92 91 112 112" stroke-width="2.4"/>
+      <path d="M-45 48 C-74 76-92 91-112 112" stroke-width="2.4"/>
+    </g>
+    <g fill="#151112" stroke="#e5b9a2" stroke-width="2.8">
+      <circle cx="-116" cy="-128" r="8"/>
+      <circle cx="116" cy="-128" r="8"/>
+      <circle cx="112" cy="112" r="8"/>
+      <circle cx="-112" cy="112" r="8"/>
+    </g>
+    <path d="M0-77 73.1-23.9 45.2 62.2h-90.4L-73.1-23.9Z" fill="#151112" stroke="#e5b9a2" stroke-width="3.2" stroke-linejoin="round"/>
+    <circle r="8" fill="#d7a48b"/>
   </g>
 </svg>
