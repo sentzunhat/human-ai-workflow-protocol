@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { githubUrl, navItems } from "../lib/content/site";
 import {
   applyTheme,
@@ -7,7 +7,7 @@ import {
   type ThemePreference,
 } from "../lib/theme";
 
-const mobileChapters = [
+export const pageChapters = [
   { label: "The failure mode", href: "#problem" },
   { label: "The protocol", href: "#protocol" },
   { label: "Agents", href: "#agents" },
@@ -16,6 +16,8 @@ const mobileChapters = [
   { label: "Latest release", href: "#downloads" },
   { label: "FAQ", href: "#faq" },
 ] as const;
+
+const mobileChapters = pageChapters;
 
 export function ReleaseVersion({
   version,
@@ -215,5 +217,97 @@ export function Header() {
         </div>
       </div>
     </header>
+  );
+}
+
+export function ChapterNavigation() {
+  const navigation = useRef<HTMLElement>(null);
+  const frame = useRef<number | undefined>(undefined);
+  const [activeChapter, setActiveChapter] = useState(0);
+  const [footerVisible, setFooterVisible] = useState(false);
+
+  const updatePosition = useCallback(() => {
+    if (frame.current !== undefined) cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const marker = window.innerHeight * 0.3;
+      let current = 0;
+      pageChapters.forEach((chapter, index) => {
+        const section = document.querySelector<HTMLElement>(chapter.href);
+        if (section && section.getBoundingClientRect().top <= marker) current = index;
+      });
+      setActiveChapter(current);
+
+      const footer = document.querySelector<HTMLElement>("#root > footer");
+      const bounds = footer?.getBoundingClientRect();
+      const footerInView = !!bounds && bounds.top < window.innerHeight && bounds.bottom > 0;
+      setFooterVisible(footerInView);
+    });
+  }, []);
+
+  useEffect(() => {
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, { passive: true });
+    window.addEventListener("resize", updatePosition);
+    return () => {
+      if (frame.current !== undefined) cancelAnimationFrame(frame.current);
+      window.removeEventListener("scroll", updatePosition);
+      window.removeEventListener("resize", updatePosition);
+    };
+  }, [updatePosition]);
+
+  const move = (direction: -1 | 1) => {
+    const index = Math.max(0, Math.min(pageChapters.length - 1, activeChapter + direction));
+    const chapter = pageChapters[index];
+    const target = document.querySelector<HTMLElement>(chapter.href);
+    if (!target || index === activeChapter) return;
+    setActiveChapter(index);
+    target.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+      block: "start",
+    });
+  };
+
+  return (
+    <nav
+      ref={navigation}
+      className="chapter-navigation"
+      data-footer-visible={footerVisible}
+      aria-label="Chapter navigation"
+      onFocusCapture={updatePosition}
+      onBlurCapture={updatePosition}
+      onKeyDown={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        move(event.key === "ArrowLeft" ? -1 : 1);
+      }}
+    >
+      <button
+        type="button"
+        aria-label={activeChapter === 0 ? "No previous chapter" : `Previous chapter: ${pageChapters[activeChapter - 1].label}`}
+        aria-controls={activeChapter > 0 ? pageChapters[activeChapter - 1].href.slice(1) : undefined}
+        disabled={activeChapter === 0}
+        onClick={() => move(-1)}
+      >
+        <span aria-hidden="true">←</span>
+      </button>
+      <div className="chapter-navigation-status" aria-live="polite" aria-atomic="true">
+        <span className="chapter-navigation-count">
+          {String(activeChapter + 1).padStart(2, "0")} / {String(pageChapters.length).padStart(2, "0")}
+        </span>
+        <span className="chapter-navigation-label">{pageChapters[activeChapter].label}</span>
+      </div>
+      <button
+        type="button"
+        aria-label={activeChapter === pageChapters.length - 1 ? "No next chapter" : `Next chapter: ${pageChapters[activeChapter + 1].label}`}
+        aria-controls={activeChapter < pageChapters.length - 1 ? pageChapters[activeChapter + 1].href.slice(1) : undefined}
+        disabled={activeChapter === pageChapters.length - 1}
+        onClick={() => move(1)}
+      >
+        <span aria-hidden="true">→</span>
+      </button>
+    </nav>
   );
 }

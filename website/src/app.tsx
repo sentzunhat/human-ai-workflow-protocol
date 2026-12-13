@@ -5,7 +5,7 @@ import {
   releaseLoadingVersion,
   type LatestRelease,
 } from "./lib/content/site";
-import { Header } from "./components/shared";
+import { ChapterNavigation, Header } from "./components/shared";
 import { Hero } from "./components/hero";
 import {
   Agents,
@@ -35,6 +35,7 @@ export function App() {
     <>
       <Header />
       <AnalyticsConsent />
+      <ChapterNavigation />
       <main>
         <Hero version={version} loading={loading} />
         <Problem />
