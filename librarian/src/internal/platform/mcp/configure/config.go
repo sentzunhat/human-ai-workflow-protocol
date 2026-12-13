@@ -83,6 +83,11 @@ func WriteProviderConfigs(repoRoot string, providers []string) error {
 // are not rolled back. The error message names the failed provider so the caller can see
 // which configs were written before the failure.
 func writeProviderConfigs(repoRoot string, providers []string) error {
+	// Recheck all selected destinations immediately before applying writes. This
+	// narrows the preflight-to-write race; it cannot make multi-file writes atomic.
+	if err := preflightProviderConfigs(repoRoot, providers); err != nil {
+		return err
+	}
 	var written []string
 	wrapErr := func(provider string, err error) error {
 		if len(written) == 0 {
@@ -150,7 +155,7 @@ func writeProviderConfigs(repoRoot string, providers []string) error {
 			}
 			written = append(written, "github")
 			fmt.Println("MCP: wrote .vscode/mcp.json (GitHub/Copilot)")
-			fmt.Println("MCP: wrote .github/agents/hawp.agent.md with seven HAWP MCP and four VS Code workspace tools")
+			fmt.Println("MCP: wrote .github/agents/hawp.agent.md with read-only workspace and HAWP tools")
 			fmt.Println("  Select the HAWP agent in Copilot; approve tool calls when prompted.")
 
 		case "codex":
