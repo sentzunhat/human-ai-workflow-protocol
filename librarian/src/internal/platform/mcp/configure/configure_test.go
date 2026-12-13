@@ -51,11 +51,19 @@ func TestConfigureFreshAndRepeat(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, ".hawp/kit")); !os.IsNotExist(err) {
 		t.Fatal("created kit")
 	}
-	agent, err := os.ReadFile(filepath.Join(root, ".github/agents/hawp.agent.md"))
+	agent, err := os.ReadFile(agentPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	agentText := string(agent)
+	for _, deniedTool := range []string{"  - edit\n", "  - execute\n", "  - hawp/hawp_work_new\n", "  - hawp/hawp_work_doc\n", "  - hawp/hawp_work_reshape\n"} {
+		if strings.Contains(agentText, deniedTool) {
+			t.Fatalf("default Copilot agent grants write-capable tool %q:\n%s", strings.TrimSpace(deniedTool), agentText)
+		}
+	}
+	if !strings.Contains(agentText, "does not grant workspace edit/execute or HAWP work-record write tools") {
+		t.Fatal("default Copilot agent does not document its limited permissions")
+	}
 	frontmatterEnd := strings.Index(agentText, "\n---\n")
 	toolsStart := strings.Index(agentText, "tools:\n")
 	if toolsStart < 0 || frontmatterEnd <= toolsStart {
@@ -145,6 +153,31 @@ func TestConfigureFreshAndRepeat(t *testing.T) {
 		if strings.Count(string(ignore), entry) != 1 {
 			t.Fatalf("gitignore entry %q count = %d, content:\n%s", entry, strings.Count(string(ignore), entry), ignore)
 		}
+	}
+}
+
+func TestConfigureRefusesMarkedCustomCopilotAgentBeforeWrites(t *testing.T) {
+	root := configureFixture(t)
+	agentPath := filepath.Join(root, ".github", "agents", "hawp.agent.md")
+	if err := os.MkdirAll(filepath.Dir(agentPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	custom := []byte(hawpAgentMarker + "\ncustomized permissions\n")
+	if err := os.WriteFile(agentPath, custom, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := Configure(root, []string{"claude", "github"}); err == nil || !strings.Contains(err.Error(), "refusing to overwrite") {
+		t.Fatalf("expected clear Copilot conflict, got %v", err)
+	}
+	got, err := os.ReadFile(agentPath)
+	if err != nil || string(got) != string(custom) {
+		t.Fatalf("custom marked Copilot agent changed: %s, %v", got, err)
+	}
+	if _, err := os.Stat(filepath.Join(root, ".mcp.json")); !os.IsNotExist(err) {
+		t.Fatalf("Claude config was written before Copilot conflict: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(root, ".vscode/mcp.json")); !os.IsNotExist(err) {
+		t.Fatalf("Copilot MCP config was written before agent conflict: %v", err)
 	}
 }
 

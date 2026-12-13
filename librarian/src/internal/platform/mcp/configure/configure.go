@@ -84,8 +84,8 @@ func preflightProviderConfigs(root string, names []string) error {
 				if readErr != nil {
 					return readErr
 				}
-				if !strings.Contains(string(data), hawpAgentMarker) {
-					return fmt.Errorf("Copilot agent already exists and is not HAWP-managed: %s", agentPath)
+				if string(data) != string(githubCopilotAgentContent()) {
+					return fmt.Errorf("Copilot agent already exists; refusing to overwrite it (review or remove it manually): %s", agentPath)
 				}
 			} else if !os.IsNotExist(err) {
 				return err
