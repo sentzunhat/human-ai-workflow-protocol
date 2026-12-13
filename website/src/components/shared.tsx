@@ -7,6 +7,16 @@ import {
   type ThemePreference,
 } from "../lib/theme";
 
+const mobileChapters = [
+  { label: "The failure mode", href: "#problem" },
+  { label: "The protocol", href: "#protocol" },
+  { label: "Agents", href: "#agents" },
+  { label: "Benchmarks", href: "#benchmarks" },
+  { label: "How it fits", href: "#workflow" },
+  { label: "Latest release", href: "#downloads" },
+  { label: "FAQ", href: "#faq" },
+] as const;
+
 export function ReleaseVersion({
   version,
   loading = false,
@@ -72,8 +82,54 @@ export function ThemeToggle() {
 
 export function Header() {
   const items = [...navItems, { label: "Downloads", href: "#downloads" }];
-  const closeMenu = (event: MouseEvent<HTMLAnchorElement>) =>
-    event.currentTarget.closest("details")?.removeAttribute("open");
+  const [activeChapter, setActiveChapter] = useState(0);
+  const [consentInView, setConsentInView] = useState(false);
+  const closeMenu = (event: MouseEvent<HTMLAnchorElement>) => {
+    const details = event.currentTarget.closest("details");
+    window.setTimeout(() => details?.removeAttribute("open"), 0);
+  };
+  useEffect(() => {
+    let frame = 0;
+    const updateActiveChapter = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!window.matchMedia("(max-width: 1023px)").matches) return;
+        const marker = window.innerHeight * 0.28;
+        let current = 0;
+        mobileChapters.forEach((chapter, index) => {
+          const section = document.querySelector<HTMLElement>(chapter.href);
+          if (section && section.getBoundingClientRect().top <= marker) current = index;
+        });
+        setActiveChapter(current);
+      });
+    };
+    updateActiveChapter();
+    window.addEventListener("scroll", updateActiveChapter, { passive: true });
+    window.addEventListener("resize", updateActiveChapter);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateActiveChapter);
+      window.removeEventListener("resize", updateActiveChapter);
+    };
+  }, []);
+  useEffect(() => {
+    const updateConsentPosition = () => {
+      const consent = document.querySelector<HTMLElement>(".analytics-consent");
+      const rect = consent?.getBoundingClientRect();
+      const inView = !!rect && rect.top < window.innerHeight && rect.bottom > 0;
+      setConsentInView((current) => current === inView ? current : inView);
+    };
+    const observer = new MutationObserver(updateConsentPosition);
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("scroll", updateConsentPosition, { passive: true });
+    window.addEventListener("resize", updateConsentPosition);
+    updateConsentPosition();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateConsentPosition);
+      window.removeEventListener("resize", updateConsentPosition);
+    };
+  }, []);
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--hawp-line)] bg-[var(--hawp-bg)]/92 backdrop-blur-xl">
       <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-4 sm:px-8 lg:px-10">
@@ -116,21 +172,29 @@ export function Header() {
         <div className="flex items-center gap-1.5 sm:gap-3">
           <ThemeToggle />
           <details className="group relative lg:hidden">
-            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-center rounded-full border border-[var(--hawp-line-strong)] bg-[var(--hawp-raised)] px-3 text-sm font-semibold text-[var(--hawp-ink)] marker:content-none">
+            <summary aria-label={`Mobile menu, chapter ${activeChapter + 1} of ${mobileChapters.length}`} className="flex min-h-10 shrink-0 cursor-pointer list-none items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[var(--hawp-line-strong)] bg-[var(--hawp-raised)] px-2 text-sm font-semibold text-[var(--hawp-ink)] marker:content-none sm:gap-2 sm:px-3">
               Menu
+              <span aria-hidden="true" className="font-mono text-[9px] text-[var(--hawp-red)] sm:text-[10px]">
+                {String(activeChapter + 1).padStart(2, "0")}/{String(mobileChapters.length).padStart(2, "0")}
+              </span>
             </summary>
             <nav
-              className="absolute right-0 top-12 min-w-44 overflow-hidden rounded-2xl border border-[var(--hawp-line)] bg-[var(--hawp-raised)] p-2 shadow-2xl shadow-black/10"
+              className={`absolute right-0 ${consentInView ? "top-[calc(100%+11rem)]" : "top-12"} max-h-[min(70dvh,24rem)] min-w-56 overflow-y-auto rounded-2xl border border-[var(--hawp-line)] bg-[var(--hawp-raised)] p-2 shadow-2xl shadow-black/10`}
               aria-label="Mobile navigation"
             >
-              {items.map((item) => (
+              <p className="px-3 pb-1 pt-2 font-mono text-[10px] font-bold tracking-[0.08em] text-[var(--hawp-red)]" aria-hidden="true">
+                CHAPTERS · {String(activeChapter + 1).padStart(2, "0")} / {String(mobileChapters.length).padStart(2, "0")}
+              </p>
+      {mobileChapters.map((item, index) => (
                 <a
                   key={item.label}
                   href={item.href}
-                  className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--hawp-muted)] transition hover:bg-[var(--hawp-panel)] hover:text-[var(--hawp-ink)]"
+                  aria-current={activeChapter === index ? "location" : undefined}
+                  className={`block rounded-xl px-3 py-2.5 text-sm font-semibold transition hover:bg-[var(--hawp-panel)] hover:text-[var(--hawp-ink)] ${activeChapter === index ? "bg-[var(--hawp-panel-soft)] text-[var(--hawp-ink)]" : "text-[var(--hawp-muted)]"}`}
                   onClick={closeMenu}
                 >
-                  {item.label}
+                  <span className="mr-2 font-mono text-[10px] text-[var(--hawp-red)]">{String(index + 1).padStart(2, "0")}</span>
+                  {" "}{item.label}
                 </a>
               ))}
               <a

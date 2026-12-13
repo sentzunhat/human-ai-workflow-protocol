@@ -17,10 +17,10 @@ import { ReleaseVersion } from "./shared";
 
 export function Problem() {
   return (
-    <section className="border-b border-[var(--hawp-line)] py-24 sm:py-28">
+    <section id="problem" className="border-b border-[var(--hawp-line)] py-24 sm:py-28">
       <div className="mx-auto grid max-w-[1280px] gap-14 px-5 sm:px-8 lg:grid-cols-[.92fr_1.08fr] lg:px-10">
         <div>
-          <Eyebrow>The failure mode</Eyebrow>
+          <ChapterEyebrow number="01">The failure mode</ChapterEyebrow>
           <h2 className="mt-5 max-w-xl text-4xl font-bold leading-[1.08] tracking-[-0.035em] text-[var(--hawp-ink)] sm:text-5xl">
             AI work often loses shape between the idea and execution.
           </h2>
@@ -61,6 +61,24 @@ export function Eyebrow({ children }: { children: ReactNode }) {
     </p>
   );
 }
+
+function ChapterEyebrow({
+  number,
+  children,
+}: {
+  number: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="font-mono text-[10px] font-bold tracking-[0.08em] text-[var(--hawp-red)]">
+        {number} / 07
+      </span>
+      <Eyebrow>{children}</Eyebrow>
+    </div>
+  );
+}
+
 export function Protocol() {
   return (
     <section
@@ -68,7 +86,7 @@ export function Protocol() {
       className="border-b border-[var(--hawp-line)] bg-[var(--hawp-alt)] py-24 sm:py-28"
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-        <Eyebrow>The protocol</Eyebrow>
+        <ChapterEyebrow number="02">The protocol</ChapterEyebrow>
         <h2 className="mt-5 max-w-3xl text-4xl font-bold tracking-[-0.035em] text-[var(--hawp-ink)] sm:text-5xl">
           Five fields. One portable shape for the work.
         </h2>
@@ -170,7 +188,7 @@ export function Agents({
           </div>
         </div>
         <div>
-          <Eyebrow>Tool-independent by design</Eyebrow>
+          <ChapterEyebrow number="03">Tool-independent by design</ChapterEyebrow>
           <h2 className="mt-5 text-4xl font-bold tracking-[-0.035em] text-[var(--hawp-ink)] sm:text-5xl">
             The work survives the agent.
           </h2>
@@ -214,10 +232,10 @@ export function Benchmarks({
       className="border-b border-[var(--hawp-line)] bg-[var(--hawp-alt)] py-24 sm:py-28"
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-        <Eyebrow>
+        <ChapterEyebrow number="04">
           <ReleaseVersion version={version} loading={loading} /> repository
           evidence
-        </Eyebrow>
+        </ChapterEyebrow>
         <h2 className="mt-5 text-4xl font-bold tracking-[-0.035em] text-[var(--hawp-ink)] sm:text-5xl">
           Less context. Faster retrieval. Explicit uncertainty.
         </h2>
@@ -245,15 +263,36 @@ export function Benchmarks({
           Benchmarks are project-local measurements, not universal model
           performance claims.
         </p>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-[var(--hawp-muted-2)]">
+          <span>Source records:</span>
+          <a
+            className="underline decoration-[var(--hawp-line-strong)] underline-offset-4 hover:text-[var(--hawp-ink)]"
+            href={`${githubUrl}/blob/main/librarian/CHANGELOG.md`}
+          >
+            search benchmark (v0.0.7)
+          </a>
+          <a
+            className="underline decoration-[var(--hawp-line-strong)] underline-offset-4 hover:text-[var(--hawp-ink)]"
+            href={`${githubUrl}/blob/main/benchmark/runs/2026-09-11-search-token-savings.md`}
+          >
+            context-shaping run (2026-09-11)
+          </a>
+          <a
+            className="underline decoration-[var(--hawp-line-strong)] underline-offset-4 hover:text-[var(--hawp-ink)]"
+            href={`${githubUrl}/blob/main/benchmark/runs/2026-09-12-downstream-token-savings-ollama.md`}
+          >
+            downstream run (2026-09-12)
+          </a>
+        </div>
       </div>
     </section>
   );
 }
 export function Workflow() {
   return (
-    <section className="border-b border-[var(--hawp-line)] py-24 sm:py-28">
+    <section id="workflow" className="border-b border-[var(--hawp-line)] py-24 sm:py-28">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-        <Eyebrow>How it fits</Eyebrow>
+        <ChapterEyebrow number="05">How it fits</ChapterEyebrow>
         <h2 className="mt-5 text-4xl font-bold tracking-[-0.035em] text-[var(--hawp-ink)] sm:text-5xl">
           Shape, execute, and hand off.
         </h2>
@@ -299,7 +338,7 @@ export function Downloads() {
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Eyebrow>Latest release</Eyebrow>
+            <ChapterEyebrow number="06">Latest release</ChapterEyebrow>
             <h2 className="mt-5 text-4xl font-bold tracking-[-0.035em] text-[var(--hawp-ink)] sm:text-5xl">
               Get HAWP for your platform.
             </h2>
@@ -364,7 +403,7 @@ export function Faq() {
       className="border-b border-[var(--hawp-line)] bg-[var(--hawp-alt)] py-24 sm:py-28"
     >
       <div className="mx-auto max-w-4xl px-5 sm:px-8">
-        <Eyebrow>FAQ</Eyebrow>
+        <ChapterEyebrow number="07">FAQ</ChapterEyebrow>
         <h2 className="mt-5 text-4xl font-bold tracking-[-0.035em] text-[var(--hawp-ink)] sm:text-5xl">
           Small protocol, deliberate boundaries.
         </h2>
@@ -416,11 +455,33 @@ export function FinalCta() {
   );
 }
 export function Footer() {
+  const [analyticsLabel, setAnalyticsLabel] = useState("Analytics settings");
+  useEffect(() => {
+    const syncAnalyticsLabel = () => {
+      const choice = localStorage.getItem("hawp-analytics-consent-v1");
+      setAnalyticsLabel(
+        choice === "accepted"
+          ? "Analytics on · settings"
+          : choice === "declined"
+            ? "Analytics off · settings"
+            : "Analytics settings",
+      );
+    };
+    syncAnalyticsLabel();
+    window.addEventListener("hawp:analytics-choice", syncAnalyticsLabel);
+    return () => window.removeEventListener("hawp:analytics-choice", syncAnalyticsLabel);
+  }, []);
   return (
     <footer className="border-t border-[var(--hawp-line)] py-10">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-5 text-sm text-[var(--hawp-muted-2)] sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
-        <span>HAWP · Human-AI Workflow Protocol · Sentzunhat</span>
-        <div className="flex gap-5">
+        <div className="flex flex-col gap-1">
+          <span>HAWP · Human-AI Workflow Protocol</span>
+          <div className="flex items-center gap-2 text-xs text-[var(--hawp-muted)]">
+            <img className="size-6 shrink-0 object-contain" src="./sentzunhat-mark.svg" width="24" height="24" alt="" />
+            <span>By Sentzunhat Corp. · © 2026 Sentzunhat Corp. and human-ai-workflow-protocol contributors</span>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <a className="hover:text-[var(--hawp-ink)]" href={githubUrl}>
             GitHub
           </a>
@@ -436,6 +497,14 @@ export function Footer() {
           >
             Discussions
           </a>
+          <button
+            className="analytics-settings"
+            type="button"
+            aria-label="Analytics settings"
+            onClick={() => window.dispatchEvent(new Event("hawp:analytics-settings"))}
+          >
+            {analyticsLabel}
+          </button>
         </div>
       </div>
     </footer>
@@ -472,7 +541,19 @@ export function AnalyticsConsent() {
       setChoice(saved);
       if (saved === "accepted") load();
     } else setVisible(true);
-    const open = () => setVisible(true);
+    const open = () => {
+      setVisible(true);
+      window.requestAnimationFrame(() => {
+        const panel = document.querySelector<HTMLElement>("#analytics-consent");
+        panel?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+          block: "center",
+        });
+        panel?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+      });
+    };
     window.addEventListener("hawp:analytics-settings", open);
     return () => window.removeEventListener("hawp:analytics-settings", open);
   }, []);
@@ -488,6 +569,7 @@ export function AnalyticsConsent() {
     }
     setChoice(value);
     localStorage.setItem("hawp-analytics-consent-v1", value);
+    window.dispatchEvent(new Event("hawp:analytics-choice"));
     setVisible(false);
     if (value === "accepted") load();
   };
@@ -495,14 +577,15 @@ export function AnalyticsConsent() {
     <>
       {visible && (
         <section
+          id="analytics-consent"
           className="analytics-consent"
-          aria-label="Analytics preference"
+          aria-label={`Analytics preference: ${choice}`}
         >
           <div className="analytics-consent__copy">
             <strong>Help improve HAWP</strong>
             <p>
-              Optional Google Analytics helps us understand which pages are
-              useful. It stays off unless you allow it.
+              Optional analytics help us improve HAWP. They stay off unless you
+              allow them.
             </p>
           </div>
           <div className="analytics-consent__actions">
@@ -523,18 +606,6 @@ export function AnalyticsConsent() {
           </div>
         </section>
       )}
-      <button
-        className="analytics-settings"
-        type="button"
-        aria-label="Analytics settings"
-        onClick={() => setVisible(true)}
-      >
-        {choice === "accepted"
-          ? "Analytics on · settings"
-          : choice === "declined"
-            ? "Analytics off · settings"
-            : "Analytics settings"}
-      </button>
     </>
   );
 }

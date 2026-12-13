@@ -34,6 +34,7 @@ export function App() {
   return (
     <>
       <Header />
+      <AnalyticsConsent />
       <main>
         <Hero version={version} loading={loading} />
         <Problem />
@@ -46,7 +47,6 @@ export function App() {
         <FinalCta />
       </main>
       <Footer />
-      <AnalyticsConsent />
     </>
   );
 }
