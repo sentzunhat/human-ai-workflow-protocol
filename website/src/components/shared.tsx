@@ -25,21 +25,16 @@ export function BottomOverlays({ children }: { children: ReactNode }) {
 
 export function ReleaseVersion({
   version,
-  loading = false,
   badge = false,
 }: {
   version: string;
-  loading?: boolean;
   badge?: boolean;
 }) {
   return (
     <span
-      className={`release-version${loading ? " release-version-loading" : ""}${badge ? " release-version-badge" : ""}`}
+      className={`release-version${badge ? " release-version-badge" : ""}`}
     >
       <span className="release-version-text">v{version}</span>
-      {loading && (
-        <span className="release-skeleton-sheen" aria-hidden="true" />
-      )}
     </span>
   );
 }
