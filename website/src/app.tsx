@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  currentVersion,
   loadLatestRelease,
-  releaseLoadingVersion,
   type LatestRelease,
 } from "./lib/content/site";
 import { BottomOverlays, ChapterNavigation, Header } from "./components/shared";
@@ -22,24 +20,19 @@ import {
 
 export function App() {
   const [release, setRelease] = useState<LatestRelease | null>(null);
-  const [loading, setLoading] = useState(true);
   useEffect(() => {
-    loadLatestRelease()
-      .then(setRelease)
-      .finally(() => setLoading(false));
+    loadLatestRelease().then(setRelease);
   }, []);
-  const version =
-    release?.tag_name.replace(/^v/, "") ??
-    (loading ? releaseLoadingVersion : currentVersion);
+  const version = release?.tag_name.replace(/^v/, "") || null;
   return (
     <>
       <Header />
       <main>
-        <Hero version={version} loading={loading} />
+        <Hero version={version} />
         <Problem />
         <Protocol />
-        <Agents version={version} loading={loading} />
-        <Benchmarks version={version} loading={loading} />
+        <Agents version={version} />
+        <Benchmarks version={version} />
         <Workflow />
         <Downloads />
         <Faq />

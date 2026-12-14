@@ -1,6 +1,4 @@
 export const githubUrl = 'https://github.com/sentzunhat/human-ai-workflow-protocol';
-export const currentVersion = '0.0.24';
-export const releaseLoadingVersion = '0.0.0';
 export const releaseApiUrl = 'https://api.github.com/repos/sentzunhat/human-ai-workflow-protocol/releases?per_page=1';
 
 export type ReleaseAsset = {
