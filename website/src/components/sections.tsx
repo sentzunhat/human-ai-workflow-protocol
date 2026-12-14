@@ -540,7 +540,11 @@ export function AnalyticsConsent() {
   );
   const [visible, setVisible] = useState(false);
   const measurementId = "G-1FHPSYNPBS";
+  const setMeasurementDisabled = (disabled: boolean) => {
+    (window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] = disabled;
+  };
   const updateConsent = (analytics: "granted" | "denied") => {
+    setMeasurementDisabled(analytics === "denied");
     const w = window as Window & { gtag?: (...args: unknown[]) => void };
     w.gtag?.("consent", "update", {
       analytics_storage: analytics,
@@ -568,6 +572,7 @@ export function AnalyticsConsent() {
   };
   useEffect(() => {
     const saved = localStorage.getItem("hawp-analytics-consent-v1");
+    setMeasurementDisabled(saved !== "accepted");
     if (saved === "accepted" || saved === "declined") {
       setChoice(saved);
       if (saved === "accepted") load();
