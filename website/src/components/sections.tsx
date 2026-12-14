@@ -540,11 +540,18 @@ export function AnalyticsConsent() {
   );
   const [visible, setVisible] = useState(false);
   const measurementId = "G-1FHPSYNPBS";
+  const updateConsent = (analytics: "granted" | "denied") => {
+    const w = window as Window & { gtag?: (...args: unknown[]) => void };
+    w.gtag?.("consent", "update", {
+      analytics_storage: analytics,
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+  };
   const load = () => {
-    if (
-      document.querySelector(`script[data-hawp-analytics="${measurementId}"]`)
-    )
-      return;
+    updateConsent("granted");
+    if (document.querySelector(`script[data-hawp-analytics="${measurementId}"]`)) return;
     const w = window as Window & {
       dataLayer?: unknown[][];
       gtag?: (...args: unknown[]) => void;
@@ -576,15 +583,7 @@ export function AnalyticsConsent() {
     return () => window.removeEventListener("hawp:analytics-settings", open);
   }, []);
   const choose = (value: "accepted" | "declined") => {
-    if (value === "declined") {
-      const w = window as Window & { gtag?: (...args: unknown[]) => void };
-      w.gtag?.("consent", "update", {
-        analytics_storage: "denied",
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied",
-      });
-    }
+    if (value === "declined") updateConsent("denied");
     setChoice(value);
     localStorage.setItem("hawp-analytics-consent-v1", value);
     window.dispatchEvent(new Event("hawp:analytics-choice"));
