@@ -47,6 +47,8 @@ html {
   background: var(--hawp-bg);
 }
 
+html, body { height: 100%; overflow: hidden; }
+
 body {
   margin: 0;
   min-width: 320px;
@@ -57,15 +59,28 @@ body {
 }
 
 #root {
-  min-height: 100dvh;
-  padding-bottom: var(--hawp-footer-height, 72px);
+  display: flex;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: calc(var(--hawp-footer-height, 0px) + 1rem);
 }
 
 #root > main {
-  /* Only reserve room for the persistent chapter controls. Showing or
-     dismissing the optional analytics toast must not resize the page. */
-  padding-bottom: 4.75rem;
+  min-height: 0;
+  flex: 1 1 0%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(var(--hawp-overlays-height, 0px) + 1rem);
+  scroll-padding-bottom: calc(var(--hawp-overlays-height, 0px) + 1rem);
 }
+
+#root > header { flex: 0 0 auto; }
 
 #root > footer {
   position: fixed;
@@ -135,7 +150,7 @@ body {
 .hawp-sticky-footer a:focus-visible,
 .hawp-sticky-footer button:focus-visible { outline: 2px solid var(--hawp-clay); outline-offset: 2px; }
 
-main section[id] { scroll-margin-top: calc(var(--hawp-header-height, 88px) + .5rem); }
+main section[id] { scroll-margin-top: 6rem; }
 
 .chapter-navigation {
   display: flex;

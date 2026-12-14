@@ -9,6 +9,7 @@ import {
   problemItems,
   protocolFields,
   providers,
+  releaseLoadingVersion,
   workflowSteps,
   type LatestRelease,
 } from "../lib/content/site";
@@ -137,8 +138,10 @@ export function Protocol() {
 }
 export function Agents({
   version,
+  loading,
 }: {
-  version: string | null;
+  version: string;
+  loading: boolean;
 }) {
   return (
     <section
@@ -195,8 +198,8 @@ export function Agents({
             without getting trapped in one vendor&apos;s memory or chat history.
           </p>
           <p className="mt-4 text-sm leading-6 text-[var(--hawp-muted-2)]">
-            {version ? <>In <ReleaseVersion version={version} />, compound</> : "Compound"}
-            {" "}intake can retrieve relevant context, reshape the request through a
+            In <ReleaseVersion version={version} loading={loading} />, compound
+            intake can retrieve relevant context, reshape the request through a
             local LLM, and return structured mission, constraints, output
             specification, and done signal states without creating a work item
             automatically.
@@ -218,8 +221,10 @@ export function Agents({
 }
 export function Benchmarks({
   version,
+  loading,
 }: {
-  version: string | null;
+  version: string;
+  loading: boolean;
 }) {
   return (
     <section
@@ -228,8 +233,8 @@ export function Benchmarks({
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
         <ChapterEyebrow number="04">
-          {version && <><ReleaseVersion version={version} />{" "}</>}
-          Repository evidence
+          <ReleaseVersion version={version} loading={loading} /> repository
+          evidence
         </ChapterEyebrow>
         <h2 className="mt-5 text-4xl font-bold tracking-[-0.035em] text-[var(--hawp-ink)] sm:text-5xl">
           Less context. Faster retrieval. Explicit uncertainty.
@@ -321,7 +326,7 @@ export function Downloads() {
       .then(setRelease)
       .finally(() => setLoading(false));
   }, []);
-  const version = release?.tag_name.replace(/^v/, "") || null;
+  const version = release?.tag_name.replace(/^v/, "") ?? releaseLoadingVersion;
   const asset = (name: string) =>
     release?.assets.find((candidate) => candidate.name === name)
       ?.browser_download_url ?? downloadUrl(name);
@@ -353,7 +358,7 @@ export function Downloads() {
         <p className="sr-only" aria-live="polite">
           {loading
             ? "Checking GitHub for the latest HAWP release."
-            : version ? `Showing HAWP version ${version}.` : "Check GitHub for current release information."}
+            : `Showing HAWP version ${version}.`}
         </p>
         <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {platformDownloads.map((platform) => (
@@ -373,9 +378,9 @@ export function Downloads() {
                   <strong className="block text-sm text-[var(--hawp-ink)]">
                     {platform.label}
                   </strong>
-                  {version && <span className="mt-1 block text-xs text-[var(--hawp-muted-2)]">
-                    <ReleaseVersion version={version} />
-                  </span>}
+                  <span className="mt-1 block text-xs text-[var(--hawp-muted-2)]">
+                    <ReleaseVersion version={version} loading={loading} />
+                  </span>
                 </span>
               </span>
               <span
@@ -535,22 +540,11 @@ export function AnalyticsConsent() {
   );
   const [visible, setVisible] = useState(false);
   const measurementId = "G-1FHPSYNPBS";
-  const setMeasurementDisabled = (disabled: boolean) => {
-    (window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] = disabled;
-  };
-  const updateConsent = (analytics: "granted" | "denied") => {
-    setMeasurementDisabled(analytics === "denied");
-    const w = window as Window & { gtag?: (...args: unknown[]) => void };
-    w.gtag?.("consent", "update", {
-      analytics_storage: analytics,
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied",
-    });
-  };
   const load = () => {
-    updateConsent("granted");
-    if (document.querySelector(`script[data-hawp-analytics="${measurementId}"]`)) return;
+    if (
+      document.querySelector(`script[data-hawp-analytics="${measurementId}"]`)
+    )
+      return;
     const w = window as Window & {
       dataLayer?: unknown[][];
       gtag?: (...args: unknown[]) => void;
@@ -567,7 +561,6 @@ export function AnalyticsConsent() {
   };
   useEffect(() => {
     const saved = localStorage.getItem("hawp-analytics-consent-v1");
-    setMeasurementDisabled(saved !== "accepted");
     if (saved === "accepted" || saved === "declined") {
       setChoice(saved);
       if (saved === "accepted") load();
@@ -583,7 +576,15 @@ export function AnalyticsConsent() {
     return () => window.removeEventListener("hawp:analytics-settings", open);
   }, []);
   const choose = (value: "accepted" | "declined") => {
-    if (value === "declined") updateConsent("denied");
+    if (value === "declined") {
+      const w = window as Window & { gtag?: (...args: unknown[]) => void };
+      w.gtag?.("consent", "update", {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+    }
     setChoice(value);
     localStorage.setItem("hawp-analytics-consent-v1", value);
     window.dispatchEvent(new Event("hawp:analytics-choice"));
