@@ -20,27 +20,7 @@ export const pageChapters = [
 const mobileChapters = pageChapters;
 
 export function BottomOverlays({ children }: { children: ReactNode }) {
-  const container = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const element = container.current;
-    const root = document.querySelector<HTMLElement>("#root");
-    if (!element || !root) return;
-    const updateSize = () => {
-      root.style.setProperty("--hawp-overlays-height", `${Math.ceil(element.getBoundingClientRect().height)}px`);
-    };
-    updateSize();
-    const observer = new ResizeObserver(updateSize);
-    observer.observe(element);
-    window.addEventListener("resize", updateSize);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", updateSize);
-      root.style.removeProperty("--hawp-overlays-height");
-    };
-  }, []);
-
-  return <div ref={container} className="hawp-bottom-overlays">{children}</div>;
+  return <div className="hawp-bottom-overlays">{children}</div>;
 }
 
 export function ReleaseVersion({
@@ -131,7 +111,7 @@ export function Header() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         if (!window.matchMedia("(max-width: 1023px)").matches) return;
-        const viewportTop = document.querySelector<HTMLElement>("#root > main")?.getBoundingClientRect().top ?? 0;
+        const viewportTop = document.querySelector<HTMLElement>("#root > header")?.getBoundingClientRect().bottom ?? 0;
         const marker = viewportTop + Math.max(6 * 16, window.innerHeight * 0.28);
         let current = 0;
         mobileChapters.forEach((chapter, index) => {
@@ -142,12 +122,11 @@ export function Header() {
       });
     };
     updateActiveChapter();
-    const scrollRegion = document.querySelector<HTMLElement>("#root > main");
-    scrollRegion?.addEventListener("scroll", updateActiveChapter, { passive: true });
+    window.addEventListener("scroll", updateActiveChapter, { passive: true });
     window.addEventListener("resize", updateActiveChapter);
     return () => {
       cancelAnimationFrame(frame);
-      scrollRegion?.removeEventListener("scroll", updateActiveChapter);
+      window.removeEventListener("scroll", updateActiveChapter);
       window.removeEventListener("resize", updateActiveChapter);
     };
   }, []);
@@ -279,7 +258,7 @@ export function ChapterNavigation() {
   const updatePosition = useCallback(() => {
     if (frame.current !== undefined) cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
-      const viewportTop = document.querySelector<HTMLElement>("#root > main")?.getBoundingClientRect().top ?? 0;
+      const viewportTop = document.querySelector<HTMLElement>("#root > header")?.getBoundingClientRect().bottom ?? 0;
       const marker = viewportTop + Math.max(6 * 16, window.innerHeight * 0.3);
       let current = 0;
       pageChapters.forEach((chapter, index) => {
@@ -293,12 +272,11 @@ export function ChapterNavigation() {
 
   useEffect(() => {
     updatePosition();
-    const scrollRegion = document.querySelector<HTMLElement>("#root > main");
-    scrollRegion?.addEventListener("scroll", updatePosition, { passive: true });
+    window.addEventListener("scroll", updatePosition, { passive: true });
     window.addEventListener("resize", updatePosition);
     return () => {
       if (frame.current !== undefined) cancelAnimationFrame(frame.current);
-      scrollRegion?.removeEventListener("scroll", updatePosition);
+      window.removeEventListener("scroll", updatePosition);
       window.removeEventListener("resize", updatePosition);
     };
   }, [updatePosition]);
