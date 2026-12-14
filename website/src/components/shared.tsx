@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { githubUrl, navItems } from "../lib/content/site";
 import {
   applyTheme,
@@ -18,6 +18,30 @@ export const pageChapters = [
 ] as const;
 
 const mobileChapters = pageChapters;
+
+export function BottomOverlays({ children }: { children: ReactNode }) {
+  const container = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const element = container.current;
+    const root = document.querySelector<HTMLElement>("#root");
+    if (!element || !root) return;
+    const updateSize = () => {
+      root.style.setProperty("--hawp-overlays-height", `${Math.ceil(element.getBoundingClientRect().height)}px`);
+    };
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(element);
+    window.addEventListener("resize", updateSize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateSize);
+      root.style.removeProperty("--hawp-overlays-height");
+    };
+  }, []);
+
+  return <div ref={container} className="hawp-bottom-overlays">{children}</div>;
+}
 
 export function ReleaseVersion({
   version,
@@ -83,12 +107,23 @@ export function ThemeToggle() {
 }
 
 export function Header() {
+  const header = useRef<HTMLElement>(null);
   const items = [...navItems, { label: "Downloads", href: "#downloads" }];
   const [activeChapter, setActiveChapter] = useState(0);
-  const [consentInView, setConsentInView] = useState(false);
-  const closeMenu = (event: MouseEvent<HTMLAnchorElement>) => {
-    const details = event.currentTarget.closest("details");
+  const navigateToSection = (event: MouseEvent<HTMLAnchorElement>) => {
+    const link = event.currentTarget;
+    const details = link.closest("details");
     window.setTimeout(() => details?.removeAttribute("open"), 0);
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = link.hash ? document.getElementById(decodeURIComponent(link.hash.slice(1))) : null;
+    const main = document.querySelector<HTMLElement>("#root > main");
+    if (!target || !main?.contains(target)) return;
+    event.preventDefault();
+    window.history.pushState(null, "", link.hash);
+    target.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      block: "start",
+    });
   };
   useEffect(() => {
     let frame = 0;
@@ -96,7 +131,8 @@ export function Header() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         if (!window.matchMedia("(max-width: 1023px)").matches) return;
-        const marker = window.innerHeight * 0.28;
+        const viewportTop = document.querySelector<HTMLElement>("#root > main")?.getBoundingClientRect().top ?? 0;
+        const marker = viewportTop + Math.max(6 * 16, window.innerHeight * 0.28);
         let current = 0;
         mobileChapters.forEach((chapter, index) => {
           const section = document.querySelector<HTMLElement>(chapter.href);
@@ -106,35 +142,49 @@ export function Header() {
       });
     };
     updateActiveChapter();
-    window.addEventListener("scroll", updateActiveChapter, { passive: true });
+    const scrollRegion = document.querySelector<HTMLElement>("#root > main");
+    scrollRegion?.addEventListener("scroll", updateActiveChapter, { passive: true });
     window.addEventListener("resize", updateActiveChapter);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateActiveChapter);
+      scrollRegion?.removeEventListener("scroll", updateActiveChapter);
       window.removeEventListener("resize", updateActiveChapter);
     };
   }, []);
   useEffect(() => {
-    const updateConsentPosition = () => {
-      const consent = document.querySelector<HTMLElement>(".analytics-consent");
-      const rect = consent?.getBoundingClientRect();
-      const inView = !!rect && rect.top < window.innerHeight && rect.bottom > 0;
-      setConsentInView((current) => current === inView ? current : inView);
+    const restoreHash = () => {
+      const target = window.location.hash ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
+      const main = document.querySelector<HTMLElement>("#root > main");
+      if (target && main?.contains(target)) target.scrollIntoView({ block: "start" });
     };
-    const observer = new MutationObserver(updateConsentPosition);
-    observer.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener("scroll", updateConsentPosition, { passive: true });
-    window.addEventListener("resize", updateConsentPosition);
-    updateConsentPosition();
+    restoreHash();
+    window.addEventListener("popstate", restoreHash);
+    window.addEventListener("hashchange", restoreHash);
+    return () => {
+      window.removeEventListener("popstate", restoreHash);
+      window.removeEventListener("hashchange", restoreHash);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const element = header.current;
+    const root = document.querySelector<HTMLElement>("#root");
+    if (!element || !root) return;
+    const updateSize = () => {
+      root.style.setProperty("--hawp-header-height", `${Math.ceil(element.getBoundingClientRect().height)}px`);
+    };
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(element);
+    window.addEventListener("resize", updateSize);
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", updateConsentPosition);
-      window.removeEventListener("resize", updateConsentPosition);
+      window.removeEventListener("resize", updateSize);
+      root.style.removeProperty("--hawp-header-height");
     };
   }, []);
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--hawp-line)] bg-[var(--hawp-bg)]/92 backdrop-blur-xl">
-      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-4 sm:px-8 lg:px-10">
+    <header ref={header} className="sticky top-0 z-50 border-b border-[var(--hawp-line)] bg-[var(--hawp-bg)]/92 backdrop-blur-xl">
+      <div className="hawp-header-inner mx-auto flex h-[88px] max-w-[1280px] items-center justify-between px-4 sm:px-8 lg:px-10">
         <a
           href="#top"
           className="flex items-center gap-2.5"
@@ -165,6 +215,7 @@ export function Header() {
             <a
               key={item.label}
               href={item.href}
+              onClick={navigateToSection}
               className="text-sm text-[var(--hawp-muted)] transition hover:text-[var(--hawp-ink)]"
             >
               {item.label}
@@ -181,7 +232,7 @@ export function Header() {
               </span>
             </summary>
             <nav
-              className={`absolute right-0 ${consentInView ? "top-[calc(100%+11rem)]" : "top-12"} max-h-[min(70dvh,24rem)] min-w-56 overflow-y-auto rounded-2xl border border-[var(--hawp-line)] bg-[var(--hawp-raised)] p-2 shadow-2xl shadow-black/10`}
+              className="absolute right-0 top-12 max-h-[min(70dvh,24rem)] min-w-56 overflow-y-auto rounded-2xl border border-[var(--hawp-line)] bg-[var(--hawp-raised)] p-2 shadow-2xl shadow-black/10"
               aria-label="Mobile navigation"
             >
               <p className="px-3 pb-1 pt-2 font-mono text-[10px] font-bold tracking-[0.08em] text-[var(--hawp-red)]" aria-hidden="true">
@@ -193,7 +244,7 @@ export function Header() {
                   href={item.href}
                   aria-current={activeChapter === index ? "location" : undefined}
                   className={`block rounded-xl px-3 py-2.5 text-sm font-semibold transition hover:bg-[var(--hawp-panel)] hover:text-[var(--hawp-ink)] ${activeChapter === index ? "bg-[var(--hawp-panel-soft)] text-[var(--hawp-ink)]" : "text-[var(--hawp-muted)]"}`}
-                  onClick={closeMenu}
+                  onClick={navigateToSection}
                 >
                   <span className="mr-2 font-mono text-[10px] text-[var(--hawp-red)]">{String(index + 1).padStart(2, "0")}</span>
                   {" "}{item.label}
@@ -202,7 +253,7 @@ export function Header() {
               <a
                 href={githubUrl}
                 className="mt-1 block rounded-xl border-t border-[var(--hawp-line)] px-3 py-2.5 text-sm font-semibold text-[var(--hawp-ink)]"
-                onClick={closeMenu}
+                onClick={navigateToSection}
               >
                 GitHub ↗
               </a>
@@ -224,12 +275,12 @@ export function ChapterNavigation() {
   const navigation = useRef<HTMLElement>(null);
   const frame = useRef<number | undefined>(undefined);
   const [activeChapter, setActiveChapter] = useState(0);
-  const [footerVisible, setFooterVisible] = useState(false);
 
   const updatePosition = useCallback(() => {
     if (frame.current !== undefined) cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
-      const marker = window.innerHeight * 0.3;
+      const viewportTop = document.querySelector<HTMLElement>("#root > main")?.getBoundingClientRect().top ?? 0;
+      const marker = viewportTop + Math.max(6 * 16, window.innerHeight * 0.3);
       let current = 0;
       pageChapters.forEach((chapter, index) => {
         const section = document.querySelector<HTMLElement>(chapter.href);
@@ -237,20 +288,17 @@ export function ChapterNavigation() {
       });
       setActiveChapter(current);
 
-      const footer = document.querySelector<HTMLElement>("#root > footer");
-      const bounds = footer?.getBoundingClientRect();
-      const footerInView = !!bounds && bounds.top < window.innerHeight && bounds.bottom > 0;
-      setFooterVisible(footerInView);
     });
   }, []);
 
   useEffect(() => {
     updatePosition();
-    window.addEventListener("scroll", updatePosition, { passive: true });
+    const scrollRegion = document.querySelector<HTMLElement>("#root > main");
+    scrollRegion?.addEventListener("scroll", updatePosition, { passive: true });
     window.addEventListener("resize", updatePosition);
     return () => {
       if (frame.current !== undefined) cancelAnimationFrame(frame.current);
-      window.removeEventListener("scroll", updatePosition);
+      scrollRegion?.removeEventListener("scroll", updatePosition);
       window.removeEventListener("resize", updatePosition);
     };
   }, [updatePosition]);
@@ -273,7 +321,6 @@ export function ChapterNavigation() {
     <nav
       ref={navigation}
       className="chapter-navigation"
-      data-footer-visible={footerVisible}
       aria-label="Chapter navigation"
       onFocusCapture={updatePosition}
       onBlurCapture={updatePosition}

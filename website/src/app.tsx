@@ -5,7 +5,7 @@ import {
   releaseLoadingVersion,
   type LatestRelease,
 } from "./lib/content/site";
-import { ChapterNavigation, Header } from "./components/shared";
+import { BottomOverlays, ChapterNavigation, Header } from "./components/shared";
 import { Hero } from "./components/hero";
 import {
   Agents,
@@ -34,8 +34,6 @@ export function App() {
   return (
     <>
       <Header />
-      <AnalyticsConsent />
-      <ChapterNavigation />
       <main>
         <Hero version={version} loading={loading} />
         <Problem />
@@ -48,6 +46,10 @@ export function App() {
         <FinalCta />
       </main>
       <Footer />
+      <BottomOverlays>
+        <AnalyticsConsent />
+        <ChapterNavigation />
+      </BottomOverlays>
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   benchmarkMetrics,
   downloadUrl,
@@ -455,6 +455,7 @@ export function FinalCta() {
   );
 }
 export function Footer() {
+  const footer = useRef<HTMLElement>(null);
   const [analyticsLabel, setAnalyticsLabel] = useState("Analytics settings");
   useEffect(() => {
     const syncAnalyticsLabel = () => {
@@ -471,41 +472,64 @@ export function Footer() {
     window.addEventListener("hawp:analytics-choice", syncAnalyticsLabel);
     return () => window.removeEventListener("hawp:analytics-choice", syncAnalyticsLabel);
   }, []);
+  useLayoutEffect(() => {
+    const element = footer.current;
+    const root = document.querySelector<HTMLElement>("#root");
+    if (!element || !root) return;
+    const updateSize = () => {
+      root.style.setProperty("--hawp-footer-height", `${Math.ceil(element.getBoundingClientRect().height)}px`);
+    };
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(element);
+    window.addEventListener("resize", updateSize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateSize);
+      root.style.removeProperty("--hawp-footer-height");
+    };
+  }, []);
+  const footerLinks = (
+    <>
+      <a className="hover:text-[var(--hawp-ink)]" href={githubUrl}>GitHub</a>
+      <a className="hover:text-[var(--hawp-ink)]" href={`${githubUrl}/blob/main/LICENSE`}>Apache-2.0</a>
+      <a className="hover:text-[var(--hawp-ink)]" href={`${githubUrl}/discussions`}>Discussions</a>
+      <button
+        className="analytics-settings"
+        type="button"
+        aria-label="Analytics settings"
+        onClick={() => window.dispatchEvent(new Event("hawp:analytics-settings"))}
+      >
+        {analyticsLabel}
+      </button>
+    </>
+  );
   return (
-    <footer className="border-t border-[var(--hawp-line)] py-10">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-5 text-sm text-[var(--hawp-muted-2)] sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
+    <footer ref={footer} className="hawp-sticky-footer border-t border-[var(--hawp-line)]">
+      <div className="hawp-footer-content mx-auto flex max-w-[1280px] flex-col gap-5 px-5 text-sm text-[var(--hawp-muted-2)] sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
         <div className="flex flex-col gap-1">
           <span>HAWP · Human-AI Workflow Protocol</span>
           <div className="flex items-center gap-2 text-xs text-[var(--hawp-muted)]">
             <img className="size-6 shrink-0 object-contain" src="./sentzunhat-mark.svg" width="24" height="24" alt="" />
-            <span>By Sentzunhat Corp. · © 2026 Sentzunhat Corp. and human-ai-workflow-protocol contributors</span>
+            <span>By Sentzunhat Corp. · © 2026 HAWP Contributors</span>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <a className="hover:text-[var(--hawp-ink)]" href={githubUrl}>
-            GitHub
-          </a>
-          <a
-            className="hover:text-[var(--hawp-ink)]"
-            href={`${githubUrl}/blob/main/LICENSE`}
+        <div className="hawp-footer-links">{footerLinks}</div>
+        <details className="hawp-footer-more">
+          <summary aria-label="More footer links">More</summary>
+          <nav
+            className="hawp-footer-menu"
+            aria-label="Footer links"
+            onClick={(event) => {
+              if (event.target instanceof Element && event.target.closest("a, button")) {
+                const menu = event.currentTarget.closest("details");
+                window.setTimeout(() => menu?.removeAttribute("open"), 0);
+              }
+            }}
           >
-            Apache-2.0
-          </a>
-          <a
-            className="hover:text-[var(--hawp-ink)]"
-            href={`${githubUrl}/discussions`}
-          >
-            Discussions
-          </a>
-          <button
-            className="analytics-settings"
-            type="button"
-            aria-label="Analytics settings"
-            onClick={() => window.dispatchEvent(new Event("hawp:analytics-settings"))}
-          >
-            {analyticsLabel}
-          </button>
-        </div>
+            {footerLinks}
+          </nav>
+        </details>
       </div>
     </footer>
   );
@@ -545,13 +569,7 @@ export function AnalyticsConsent() {
       setVisible(true);
       window.requestAnimationFrame(() => {
         const panel = document.querySelector<HTMLElement>("#analytics-consent");
-        panel?.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-            ? "instant"
-            : "smooth",
-          block: "center",
-        });
-        panel?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+        panel?.querySelector<HTMLButtonElement>("button")?.focus();
       });
     };
     window.addEventListener("hawp:analytics-settings", open);
