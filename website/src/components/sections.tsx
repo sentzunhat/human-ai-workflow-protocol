@@ -9,7 +9,6 @@ import {
   problemItems,
   protocolFields,
   providers,
-  releaseLoadingVersion,
   workflowSteps,
   type LatestRelease,
 } from "../lib/content/site";
@@ -138,10 +137,8 @@ export function Protocol() {
 }
 export function Agents({
   version,
-  loading,
 }: {
-  version: string;
-  loading: boolean;
+  version: string | null;
 }) {
   return (
     <section
@@ -198,8 +195,8 @@ export function Agents({
             without getting trapped in one vendor&apos;s memory or chat history.
           </p>
           <p className="mt-4 text-sm leading-6 text-[var(--hawp-muted-2)]">
-            In <ReleaseVersion version={version} loading={loading} />, compound
-            intake can retrieve relevant context, reshape the request through a
+            {version ? <>In <ReleaseVersion version={version} />, compound</> : "Compound"}
+            {" "}intake can retrieve relevant context, reshape the request through a
             local LLM, and return structured mission, constraints, output
             specification, and done signal states without creating a work item
             automatically.
@@ -221,10 +218,8 @@ export function Agents({
 }
 export function Benchmarks({
   version,
-  loading,
 }: {
-  version: string;
-  loading: boolean;
+  version: string | null;
 }) {
   return (
     <section
@@ -233,8 +228,8 @@ export function Benchmarks({
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
         <ChapterEyebrow number="04">
-          <ReleaseVersion version={version} loading={loading} /> repository
-          evidence
+          {version && <><ReleaseVersion version={version} />{" "}</>}
+          Repository evidence
         </ChapterEyebrow>
         <h2 className="mt-5 text-4xl font-bold tracking-[-0.035em] text-[var(--hawp-ink)] sm:text-5xl">
           Less context. Faster retrieval. Explicit uncertainty.
@@ -326,7 +321,7 @@ export function Downloads() {
       .then(setRelease)
       .finally(() => setLoading(false));
   }, []);
-  const version = release?.tag_name.replace(/^v/, "") ?? releaseLoadingVersion;
+  const version = release?.tag_name.replace(/^v/, "") || null;
   const asset = (name: string) =>
     release?.assets.find((candidate) => candidate.name === name)
       ?.browser_download_url ?? downloadUrl(name);
@@ -358,7 +353,7 @@ export function Downloads() {
         <p className="sr-only" aria-live="polite">
           {loading
             ? "Checking GitHub for the latest HAWP release."
-            : `Showing HAWP version ${version}.`}
+            : version ? `Showing HAWP version ${version}.` : "Check GitHub for current release information."}
         </p>
         <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {platformDownloads.map((platform) => (
@@ -378,9 +373,9 @@ export function Downloads() {
                   <strong className="block text-sm text-[var(--hawp-ink)]">
                     {platform.label}
                   </strong>
-                  <span className="mt-1 block text-xs text-[var(--hawp-muted-2)]">
-                    <ReleaseVersion version={version} loading={loading} />
-                  </span>
+                  {version && <span className="mt-1 block text-xs text-[var(--hawp-muted-2)]">
+                    <ReleaseVersion version={version} />
+                  </span>}
                 </span>
               </span>
               <span

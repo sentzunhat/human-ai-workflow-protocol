@@ -18,10 +18,8 @@ const initialNodes: PacketNode[] = [
 ];
 export function Hero({
   version,
-  loading,
 }: {
-  version: string;
-  loading: boolean;
+  version: string | null;
 }) {
   const visual = useRef<HTMLDivElement>(null);
   const [nodes, setNodes] = useState(initialNodes);
@@ -92,8 +90,8 @@ export function Hero({
         <div className="relative z-10">
           <div className="mb-6 flex items-center gap-3 text-[11px] font-semibold tracking-[0.08em] text-[var(--hawp-peach)] uppercase sm:mb-8">
             <span className="size-3 rounded-full bg-[var(--hawp-red)]" />
-            <ReleaseVersion version={version} loading={loading} badge /> · Open
-            protocol · Markdown-first · MCP-ready
+            {version && <><ReleaseVersion version={version} badge /> · </>}
+            Open protocol · Markdown-first · MCP-ready
           </div>
           <h1 className="max-w-[760px] text-[2.65rem] font-bold leading-[1.02] tracking-[-0.045em] text-[var(--hawp-ink)] min-[380px]:text-5xl sm:text-6xl lg:text-[5rem]">
             Shape the work before the model{" "}
