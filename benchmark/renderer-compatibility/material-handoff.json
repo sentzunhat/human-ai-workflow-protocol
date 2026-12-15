@@ -1,0 +1,16 @@
+{
+  "trial": "local-workspace-document-renderer-compatibility",
+  "materials": [
+    {
+      "role": "report-source",
+      "source_system": "human-ai-workflow-protocol-repository",
+      "source_path": "benchmark/comparison-report.md",
+      "source_revision": "69a6394e6c2ea5e54bfc8496979b026970b0103d",
+      "retrieved_at": "2026-12-01T00:00:00-06:00",
+      "local_path": "benchmark/comparison-report.md",
+      "sha256": "d554d25a948511a32105181147ef5db1017757f02f79d0084e866b7ea6c4c50f",
+      "use_decision": "approved-for-contained-technical-renderer-trial",
+      "notes": "Existing Markdown benchmark source used for a contained technical compatibility trial. No client content is included."
+    }
+  ]
+}
