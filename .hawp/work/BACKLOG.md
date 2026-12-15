@@ -77,8 +77,6 @@ above supersede its old recommendation for current sequencing.
 | `d7e54b19-7c82-4c9a-a3e1-58130f2b6c74` | improvement | Spike: reproducible cross-agent context handoff and drift evaluation (future release) | `plan-ready` | Unassigned | [plan](active/d7e54b19-7c82-4c9a-a3e1-58130f2b6c74/plan.md) | 2026-11-25 |
 | `a83d8f76` | improvement | Reconcile public website and social-card marketing assets | in-progress | Codex | [plan](active/a83d8f76/plan.md) | 2026-12-12 |
 | `b152c56c` | improvement | Provider MCP setup and tool availability allowlists | in-progress | maintainer | [plan](active/b152c56c/plan.md) | 2026-10-22 |
-| `09ee9986` | bug | Diagnose empty HAWP search and add index regression tests | in-progress | maintainer | [plan](active/09ee9986/plan.md) | 2026-10-22 |
-| `f8685e56` | task | Split the website and Librarian changes into separate main-targeted PRs | in-progress | unassigned | [plan](active/f8685e56/plan.md) | 2026-10-23 |
 | `b152c56c` | improvement | Provider MCP setup and tool availability allowlists | in-progress | maintainer | [plan](active/b152c56c/plan.md) | 2026-10-24 |
 | `45869710` | improvement | Plan reusable customization guidance for Codex, Copilot, and Cursor (later release, version unassigned) | plan-ready | maintainer | [plan](active/45869710/plan.md) | 2026-10-24 |
 | `1baa2747` | improvement | Improve opt-in usage evidence and benefit reporting (`v0.0.26`) | plan-ready | maintainer | [plan](active/1baa2747/plan.md) | 2026-10-25 |
