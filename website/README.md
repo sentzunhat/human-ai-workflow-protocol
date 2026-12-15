@@ -29,9 +29,9 @@ The landing page includes:
 - descriptive title/description (canonical URL withheld until the public host is verified)
 - Open Graph/Twitter text metadata; image URLs are withheld until a public canonical host and image rights are verified
 - `SoftwareSourceCode` JSON-LD
-- `robots.txt`
+- `robots.txt`; preview HTML carries `noindex, follow`
 - `llms.txt` with a concise, human-readable project summary and verified source links
-- no sitemap until a public canonical host is verified
+- release builds can generate a sitemap and social metadata after the public origin and card rights are verified; see [`docs/build-discoverability.md`](./docs/build-discoverability.md)
 - semantic headings and crawlable links
 - JSON-LD for SoftwareSourceCode and FAQ content; `WebSite` and `WebPage` URL metadata waits for a verified canonical host
 
@@ -61,7 +61,7 @@ Captured 2026-09-23 before the website/repository metadata release:
 - GitHub Pages: disabled
 - exact-name web searches currently surface LinkedIn posts before the GitHub repository in the sampled results
 
-GitHub's authenticated **Insights → Traffic** views/clones/referrers endpoint is not exposed by the available GitHub connector, so capture those four traffic panels manually on release day for a true before/after comparison.
+See [`docs/discoverability-baseline.md`](./docs/discoverability-baseline.md) for the separately captured traffic baseline and its limitations. Capture a fresh snapshot on release day for a before/after comparison.
 
 ## Version alignment
 

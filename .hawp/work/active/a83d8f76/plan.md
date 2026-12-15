@@ -19,6 +19,8 @@
 
 ## Intake Summary
 
+**Current continuation, 2026-12-14:** The user requested a marketing PR after local review, superseding earlier instructions that barred a PR. Hold the commit and push until that review. Historical branch and PR state below is a snapshot: PRs #47 and #48 are now closed. The current branch contains light/dark draft copies under `website/static/` as well as the original draft pack; their rights remain unresolved. Keep the item in progress until review, publication of the reviewed branch, and the outstanding hosting and rights decisions are resolved.
+
 Investigated HAWP and Zacatl branch/worktree/PR state, card drafts, rights records, website migration dependencies, and build preview. The approved local scope branch was pushed and SHA-verified. The HAWP draft pack is already present through the development baseline and remains clearly separated from public defaults. Its embedded rights fields are empty/unknown. The user later directed relevant sibling-branch reconciliation; the React website and alt-text metadata are now selectively integrated on `feature/marketing`. Continue without pushing `main`, opening a PR, deploying, or deleting excluded source branches.
 
 ## Current Context
