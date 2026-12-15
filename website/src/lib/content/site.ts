@@ -43,8 +43,11 @@ async function fetchLatestRelease(): Promise<LatestRelease | null> {
   }
 }
 
-export function downloadUrl(asset: string): string {
-  return `${githubUrl}/releases/latest/download/${asset}`;
+export function resolveDownload(release: LatestRelease | null, asset: string) {
+  const url = release?.assets.find((candidate) => candidate.name === asset)?.browser_download_url;
+  return url
+    ? { href: url, direct: true }
+    : { href: release?.html_url ?? `${githubUrl}/releases`, direct: false };
 }
 
 export const navItems = [

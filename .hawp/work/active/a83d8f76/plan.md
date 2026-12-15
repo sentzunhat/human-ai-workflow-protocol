@@ -19,6 +19,8 @@
 
 ## Intake Summary
 
+**Live download fallback follow-up:** The owner requested a fix after the live review found GitHub's `releases/latest/download` URL returns 404 when the available release is a prerelease. If the release lookup fails, platform cards now link to the GitHub releases page; if an individual asset is missing, its card links to that release's page. Both cases are labelled as GitHub release links. Available assets retain direct links. Node 24 type checking, build, download fallback tests, discoverability tests, and prerendered fallback inspection passed locally. Production behavior remains to be checked after deployment. `npm ci` reported two high-severity development dependency advisories (Vite and source-map-js); dependency upgrades are outside this fix.
+
 **Owner decision:** Keep the existing `website/static/social-card.png` pictured in the review and remove the alternate light and dark cards and their associated draft assets from this branch. The owner requested the cleanup be committed and pushed and will configure production and handle the merge. Earlier descriptions below are historical snapshots. A verified public origin is still needed for release metadata.
 
 **Continuation, 2026-12-14:** The user requested a marketing PR after local review, superseding earlier instructions that barred a PR. PRs #47 and #48 are closed; PR #49 is the marketing draft. The light/dark alternatives previously present on the branch were removed following the subsequent owner decision above. Keep this item in progress until the remaining production and review work is resolved.

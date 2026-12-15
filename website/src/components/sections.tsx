@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   benchmarkMetrics,
-  downloadUrl,
+  resolveDownload,
   faqs,
   githubUrl,
   loadLatestRelease,
@@ -322,9 +322,6 @@ export function Downloads() {
       .finally(() => setLoading(false));
   }, []);
   const version = release?.tag_name.replace(/^v/, "") || null;
-  const asset = (name: string) =>
-    release?.assets.find((candidate) => candidate.name === name)
-      ?.browser_download_url ?? downloadUrl(name);
   return (
     <section
       id="downloads"
@@ -356,11 +353,13 @@ export function Downloads() {
             : version ? `Showing HAWP version ${version}.` : "Check GitHub for current release information."}
         </p>
         <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {platformDownloads.map((platform) => (
+          {platformDownloads.map((platform) => {
+            const download = resolveDownload(release, platform.asset);
+            return (
             <a
               key={platform.asset}
               className="flex items-center justify-between rounded-2xl border border-[var(--hawp-line)] bg-[var(--hawp-raised)] p-5 transition hover:border-[var(--hawp-red)] hover:bg-[var(--hawp-panel)]"
-              href={asset(platform.asset)}
+              href={download.href}
             >
               <span className="flex items-center gap-3">
                 <span
@@ -373,19 +372,20 @@ export function Downloads() {
                   <strong className="block text-sm text-[var(--hawp-ink)]">
                     {platform.label}
                   </strong>
-                  {version && <span className="mt-1 block text-xs text-[var(--hawp-muted-2)]">
-                    <ReleaseVersion version={version} />
-                  </span>}
+                  <span className="mt-1 block text-xs text-[var(--hawp-muted-2)]">
+                    {download.direct && version ? <ReleaseVersion version={version} /> : "View releases on GitHub"}
+                  </span>
                 </span>
               </span>
               <span
                 className="text-lg text-[var(--hawp-clay)]"
                 aria-hidden="true"
               >
-                ↓
+                {download.direct ? "↓" : "↗"}
               </span>
             </a>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
