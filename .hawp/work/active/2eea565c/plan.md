@@ -130,3 +130,27 @@ read-only planning and should not alter existing tools.
 - New resources, if implemented later, are read-only and scoped to the selected repository.
 - MCP tool list remains backward compatible.
 - `go test ./...`, `go vet ./...`, and `go run ./cmd/hawp work validate` pass from `librarian/src`.
+
+
+## Follow-up: exact-build client acceptance (2026-12-18)
+
+PR #46 was open at intake; observed build:
+`a0f8b618c91878e17700c4724f92dd6dde154723`. Preserve this item as
+the owner of the acceptance protocol and client evidence. The related
+[provider setup plan](../b152c56c/plan.md) owns launch configuration and the
+unresolved Codex search result.
+
+- **Prior evidence:** VS Code Copilot returned validation and search results
+  on the exact build. Codex returned a validation result; no Codex search
+  result was observed before the session ended. Direct MCP returned search
+  results on the same build, but that is a control, not Codex evidence.
+- **Next check:** Run one repo-scoped, read-only fixture in each approved
+  client. Record the source SHA, observed executable identity, client/version,
+  approval outcome, and returned result for each call. Record resources and
+  prompts separately from tool invocation. Treat an absent result as
+  unverified, not a pass or a proven regression. Keep Cursor as a separate
+  outstanding row.
+- **Review gate:** Use a disposable fixture and interactive approval; no
+  write tools, saved-policy changes, release claim, or closure from this
+  planning update. Use [.hawp/kit/usage/harness-guide.md](../../../kit/usage/harness-guide.md)
+  for the verification sequence.

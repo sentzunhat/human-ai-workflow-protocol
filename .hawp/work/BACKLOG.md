@@ -30,8 +30,8 @@ not a release lock, version change, merge, or publication.
 - **`v0.0.25 — MCP capabilities and provider setup`**: keep capability catalog
   and client verification in `2eea565c`; retain setup and allowlist checks in
   `b152c56c`. Priority live tool-host clients are Codex, GitHub Copilot, and
-  Cursor. Codex is verified; Copilot's effective Tools list remains unproven;
-  Cursor setup/tool/approval verification remains open. Do not include the
+  Cursor. Exact-build Copilot validation and search passed. Codex validation passed;
+  Codex search, effective Copilot agent tool selection, and Cursor remain open. Do not include the
   reusable prompt/skill/agent portability effort.
 - **`v0.0.26 — usage evidence and benefits`**: move usage metering out of the
   former v0.1.0 draft into `1baa2747`. Improve opt-in local evidence, separate
@@ -71,13 +71,12 @@ above supersede its old recommendation for current sequencing.
 | UUID | Type | Title | Status | Owner | Plan File | Updated |
 | ---- | ---- | ----- | ------ | ----- | --------- | ------- |
 | `c8d9e1cb` | feature | Interactive MCP intake refinement with structured results (`v0.0.24` subset, post-v0.1.0 remainder) | `plan-ready` | Codex | [plan](active/c8d9e1cb/plan.md) | 2026-10-24 |
-| `2eea565c` | improvement | MCP capability catalog for HAWP resources and prompts (`v0.0.25`) | `plan-ready` | Codex | [plan](active/2eea565c/plan.md) | 2026-09-13 |
+| `2eea565c` | improvement | MCP capability catalog for HAWP resources and prompts (`v0.0.25`) | `plan-ready` | Codex | [plan](active/2eea565c/plan.md) | 2026-12-18 |
 | `429e075e` | improvement | Remote MCP transport and authorization readiness audit (release unassigned) | `plan-ready` | Codex | [plan](active/429e075e/plan.md) | 2026-10-24 |
 | `429e075e` | improvement | Remote MCP transport and authorization readiness audit (`v0.0.25`) | `plan-ready` | Codex | [plan](active/429e075e/plan.md) | 2026-09-13 |
 | `d7e54b19-7c82-4c9a-a3e1-58130f2b6c74` | improvement | Spike: reproducible cross-agent context handoff and drift evaluation (future release) | `plan-ready` | Unassigned | [plan](active/d7e54b19-7c82-4c9a-a3e1-58130f2b6c74/plan.md) | 2026-11-25 |
 | `a83d8f76` | improvement | Reconcile public website and social-card marketing assets | in-progress | Codex | [plan](active/a83d8f76/plan.md) | 2026-12-12 |
-| `b152c56c` | improvement | Provider MCP setup and tool availability allowlists | in-progress | maintainer | [plan](active/b152c56c/plan.md) | 2026-10-22 |
-| `b152c56c` | improvement | Provider MCP setup and tool availability allowlists | in-progress | maintainer | [plan](active/b152c56c/plan.md) | 2026-10-24 |
+| `b152c56c` | improvement | Provider MCP setup and tool availability allowlists | in-progress | maintainer | [plan](active/b152c56c/plan.md) | 2026-12-18 |
 | `45869710` | improvement | Plan reusable customization guidance for Codex, Copilot, and Cursor (later release, version unassigned) | plan-ready | maintainer | [plan](active/45869710/plan.md) | 2026-10-24 |
 | `1baa2747` | improvement | Improve opt-in usage evidence and benefit reporting (`v0.0.26`) | plan-ready | maintainer | [plan](active/1baa2747/plan.md) | 2026-10-25 |
 | `882d8747` | improvement | Align Ollama and ONNX local model workflows (`v0.0.27`) | plan-ready | maintainer | [plan](active/882d8747/plan.md) | 2026-10-25 |
