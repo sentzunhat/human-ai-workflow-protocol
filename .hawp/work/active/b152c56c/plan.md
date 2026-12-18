@@ -428,3 +428,26 @@ git status --short:
  M .hawp/work/BACKLOG.md
 ?? .hawp/work/active/09ee9986/
 ```
+
+
+## Follow-up: finish the Codex search acceptance path (2026-12-18)
+
+**Investigation.** PR #46’s exact build
+`a0f8b618c91878e17700c4724f92dd6dde154723` returned validation in
+Codex; its search did not return a client result before the session ended.
+The same build returned results through direct MCP. This identifies an
+evidence gap, not a verified Codex configuration or search implementation
+defect. Copilot completed both calls on the exact build on a later run.
+
+**Next action.** In a disposable repo, use the checked-in Codex setup guide
+and verify the effective command, cwd, root, executable identity, and visible
+tool IDs. Run one fixed synthetic search with ordinary interactive approval
+while the client remains open. Capture the actual result or distinguish
+unavailable tool, pending or denied approval, host exit, and returned tool
+error. If it still does not return, capture only the minimum local diagnostics
+needed to separate client configuration from result delivery. No persistent
+policy changes or production data. Cursor remains separate and unverified.
+
+The [capability catalog plan](../2eea565c/plan.md) owns the repeatable
+cross-client evidence format. Do not use a direct-MCP control or a successful
+validation call to mark Codex search passed.
