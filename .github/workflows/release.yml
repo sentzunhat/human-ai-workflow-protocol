@@ -1,21 +1,13 @@
 name: Release
 
-# Two ways to cut a release:
-#   1. Push a tag matching "X.Y.Z" format (e.g. "0.0.1") directly.
-#   2. Run this workflow manually (Actions tab -> Run workflow) with a
-#      "version" input (e.g. "0.1.0") — the workflow creates and pushes
-#      the tag itself, so no local `git tag`/`git push` is needed.
-#
-# Either way, the job builds the cross-platform hawp binaries and
-# publishes a GitHub Release. The release includes:
+# Publish only a version already merged into the canonical main branch.
+# The main-merge workflow dispatches this job, or it can be retried on main.
+# Tags and feature branches never start a release. The release includes:
 #   - Standard binaries (CGO_ENABLED=0, no ONNX LLM) for all 6 platforms
 #   - ORT tarballs (CGO_ENABLED=1, -tags ORT, ONNX LLM enabled) for
 #     linux/amd64 and darwin/arm64 — other platforms lack official ORT
 #     GenAI prebuilts (darwin/amd64) or are bundled as a follow-up.
 on:
-  push:
-    tags:
-      - "[0-9]+.[0-9]+.[0-9]+"
   workflow_dispatch:
     inputs:
       version:
@@ -40,6 +32,7 @@ env:
 jobs:
   # ── Standard build (all 6 platforms, CGO_ENABLED=0, no ORT) ──────────────
   build-std:
+    if: github.repository == 'sentzunhat/human-ai-workflow-protocol' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -54,11 +47,14 @@ jobs:
 
       - name: Resolve version and tag
         id: version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
         run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            version="${{ github.event.inputs.version }}"
-          else
-            version="${GITHUB_REF_NAME}"
+          set -euo pipefail
+          version=$(sed -n 's/^var Version = "\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)"$/\1/p' librarian/src/internal/domain/update/version.go)
+          if [[ -z "$version" || "$RELEASE_VERSION" != "$version" ]]; then
+            echo "::error::Release version must match version.go on main." >&2
+            exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$version" >> "$GITHUB_OUTPUT"
@@ -81,6 +77,7 @@ jobs:
 
   # ── ORT build: linux/amd64 ────────────────────────────────────────────────
   build-ort-linux-amd64:
+    if: github.repository == 'sentzunhat/human-ai-workflow-protocol' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -92,11 +89,13 @@ jobs:
       - name: Resolve version
         id: version
         run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          version=$(sed -n 's/^var Version = "\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)"$/\1/p' librarian/src/internal/domain/update/version.go)
+          if [[ -z "$version" ]]; then
+            echo "::error::No release version found in version.go on main." >&2
+            exit 1
           fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Download ORT native libs (linux/amd64)
         run: |
@@ -157,6 +156,7 @@ jobs:
 
   # ── ORT build: darwin/arm64 ───────────────────────────────────────────────
   build-ort-darwin-arm64:
+    if: github.repository == 'sentzunhat/human-ai-workflow-protocol' && github.ref == 'refs/heads/main'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -168,11 +168,13 @@ jobs:
       - name: Resolve version
         id: version
         run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          version=$(sed -n 's/^var Version = "\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)"$/\1/p' librarian/src/internal/domain/update/version.go)
+          if [[ -z "$version" ]]; then
+            echo "::error::No release version found in version.go on main." >&2
+            exit 1
           fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Download ORT native libs (darwin/arm64)
         run: |
@@ -240,7 +242,7 @@ jobs:
     # ORT builds depend on 3rd-party lib availability; failure means
     # the ORT tarballs are simply absent from the release, not that
     # the standard binaries are broken.
-    if: always() && needs.build-std.result == 'success'
+    if: always() && github.repository == 'sentzunhat/human-ai-workflow-protocol' && github.ref == 'refs/heads/main' && needs.build-std.result == 'success'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -298,8 +300,7 @@ jobs:
             exit 1
           fi
 
-      - name: Create or verify tag (manual dispatch only)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Create or verify tag
         env:
           RELEASE_TAG: ${{ needs.build-std.outputs.tag }}
         run: |

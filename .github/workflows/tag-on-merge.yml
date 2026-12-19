@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   trigger-release:
+    if: github.repository == 'sentzunhat/human-ai-workflow-protocol' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +46,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh workflow run release.yml \
+          gh workflow run release.yml --ref main \
             --field version="${{ steps.version.outputs.version }}" \
             --field draft=false
