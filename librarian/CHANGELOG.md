@@ -6,6 +6,34 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.25] - 2026-10-25
+
+Expanded MCP capabilities and provider setup, with safer full-corpus search
+index synchronization.
+
+### Added
+
+- **MCP resources and prompts** — advertise read-only repository context and
+  reusable HAWP intake guidance alongside existing tools.
+- **Provider MCP setup** — configure repo-scoped MCP entries for supported
+  clients and generate a HAWP-focused GitHub Copilot agent with explicit tool
+  availability while preserving client-managed approval behavior.
+
+### Changed
+
+- **Search index synchronization** — `hawp search index` now synchronizes the
+  complete configured corpus, removes stale indexed documents transactionally,
+  and refuses to replace the index with an empty corpus. Partial ingestion
+  retains its non-pruning behavior.
+- **Search guidance** — document full-corpus recovery and the lexical
+  all-terms matching behavior so a successful query with no matches is not
+  mistaken for an index error.
+
+### Fixed
+
+- Keep full-text search entries synchronized when stale document chunks are
+  removed during a complete index refresh.
+
 ## [0.0.24] - 2026-09-30
 
 Ollama-first intake and search, a fuller MCP and work-document workflow,

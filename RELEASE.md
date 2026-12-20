@@ -38,25 +38,26 @@ is published, those scripts install the latest published version instead.
 Preferred path: merge the prepared release branch to `main`. The
 `tag-on-merge.yml` workflow reads `version.go` and dispatches `release.yml`
 unless that plain tag already exists.
-Do not create the `0.0.24` tag before merging to `main`.
+Do not create a release tag before merging to `main`. Tags and feature
+branches do not trigger publication; pre-merge CI still runs normally.
 The release workflow builds the standard platform binaries, prepares the kit
 bundle and checksums, and extracts release notes before it creates the tag.
 If publication fails after tagging, rerun that release workflow run: it accepts
 an existing tag only when it points to the same commit. A later `main` push
 with the same version does not dispatch another release.
 
-Manual path:
+Manual recovery after merge (must use `main` and the version checked into it):
 
 ```bash
 VERSION=<version>
-gh workflow run release.yml --field version="$VERSION" --field draft=false
+gh workflow run release.yml --ref main --field version="$VERSION" --field draft=false
 ```
 
 Or use GitHub Actions manual dispatch:
 
 1. Open **Actions**.
 2. Run **Release**.
-3. Enter the release version being published.
+3. Select the `main` branch and enter the merged release version.
 4. Leave `draft` off for immediate publication, or enable it for manual review.
 
 ## Verify
