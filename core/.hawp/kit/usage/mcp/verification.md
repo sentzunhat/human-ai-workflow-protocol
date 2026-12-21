@@ -8,7 +8,7 @@
 | Claude Code | Writes project JSON | User-reported MCP PASS on 2026-09-06; not independently observed |
 | Cursor | Writes project JSON | User-reported live `hawp_work_validate` and `hawp_search` tests passed in this repository |
 | Continue | Reads `~/.continue/config.yaml` (`mcpServers`) | Live `hawp_work_validate` passed after adding the HAWP server; known link warnings remain |
-| GitHub Copilot | Prints manual setup advice | Live `mcp_hawp_hawp_work_validate` passed in VS Code; repository link warnings remain |
+| GitHub Copilot | Writes workspace MCP settings and a read-only HAWP agent | Live `mcp_hawp_hawp_work_validate` passed in VS Code; repository link warnings remain |
 
 This is a maintenance snapshot, not a guarantee for other machines or versions.
 The user reported that Cursor passed the target conversation tests after
@@ -27,6 +27,9 @@ writer before its writes; this does not make the entire init command atomic or
 prevent earlier provisioning/network operations.
 
 ## Connection Check
+
+For the read-only VS Code HAWP agent, use the [search and intake check](github-copilot.md#verify).
+The validation sequence below requires a client that exposes `hawp_work_validate`.
 
 1. Confirm the intended repository and compatible binary version.
 2. Inspect the client's server status and approval requirements.

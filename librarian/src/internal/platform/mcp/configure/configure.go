@@ -66,30 +66,9 @@ func preflightProviderConfigs(root string, names []string) error {
 		case "cursor":
 			path, entry = filepath.Join(root, ".cursor", "mcp.json"), cursorServerEntry(root)
 		case "github":
-			path, entry = filepath.Join(root, ".vscode", "mcp.json"), vscodeServerEntry(root)
+			path, entry = filepath.Join(root, ".vscode", "mcp.json"), vscodeServerEntry()
 		default:
 			continue
-		}
-		if name == "github" {
-			agentPath := filepath.Join(root, ".github", "agents", "hawp.agent.md")
-			if err := filesystem.RejectSymlinkAncestors(root, agentPath); err != nil {
-				return fmt.Errorf("unsafe Copilot agent path %s: %w", agentPath, err)
-			}
-			info, err := os.Lstat(agentPath)
-			if err == nil {
-				if !info.Mode().IsRegular() {
-					return fmt.Errorf("refusing non-regular Copilot agent file: %s", agentPath)
-				}
-				data, readErr := os.ReadFile(agentPath)
-				if readErr != nil {
-					return readErr
-				}
-				if string(data) != string(githubCopilotAgentContent()) {
-					return fmt.Errorf("Copilot agent already exists; refusing to overwrite it (review or remove it manually): %s", agentPath)
-				}
-			} else if !os.IsNotExist(err) {
-				return err
-			}
 		}
 		if name == "github" {
 			agentPath := filepath.Join(root, ".github", "agents", "hawp.agent.md")

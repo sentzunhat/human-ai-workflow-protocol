@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	appcheck "github.com/sentzunhat/hawp/librarian/src/internal/application/check"
@@ -118,6 +119,7 @@ func toolWorkReshape(args json.RawMessage, repoRoot string) rpcResponse {
 func toolWorkIntake(args json.RawMessage, repoRoot string) rpcResponse {
 	var a struct {
 		Input     string `json:"input"`
+		Query     string `json:"query"`
 		Backend   string `json:"backend"`
 		Model     string `json:"model"`
 		URL       string `json:"url"`
@@ -155,7 +157,7 @@ func toolWorkIntake(args json.RawMessage, repoRoot string) rpcResponse {
 		return toolErr("max_tokens must be 32000 or less")
 	}
 
-	response, err := runWorkIntake(context.Background(), repoRoot, a.Input, limit, maxTokens, func() (appwork.RequestShaper, func(), error) {
+	response, err := runWorkIntake(context.Background(), repoRoot, a.Input, a.Query, limit, maxTokens, func() (appwork.RequestShaper, func(), error) {
 		return newMCPReshapeShaper(a.Backend, a.URL, a.Model)
 	})
 	if err != nil {
@@ -164,18 +166,32 @@ func toolWorkIntake(args json.RawMessage, repoRoot string) rpcResponse {
 	return jsonResult(response)
 }
 
-func runWorkIntake(ctx context.Context, repoRoot, input string, limit, maxTokens int, shaperFactory func() (appwork.RequestShaper, func(), error)) (WorkIntakeResponse, error) {
-	contextBlock, err := searchContextResponse(input, limit, maxTokens, repoRoot)
+var intakeWorkID = regexp.MustCompile(`(?i)\b[0-9a-f]{8}\b`)
+
+func runWorkIntake(ctx context.Context, repoRoot, input, query string, limit, maxTokens int, shaperFactory func() (appwork.RequestShaper, func(), error)) (WorkIntakeResponse, error) {
+	explicit := strings.TrimSpace(query) != ""
+	if !explicit {
+		query = input
+	}
+	contextBlock, err := searchContextResponse(query, limit, maxTokens, repoRoot)
+	// Lexical search requires every token in one chunk. Retry only a
+	// single unambiguous ID, never a loose match on unrelated words.
+	if err == nil && !explicit && contextBlock.ChunksUsed == 0 {
+		if ids := intakeWorkID.FindAllString(input, 2); len(ids) == 1 && ids[0] != input {
+			query = ids[0]
+			contextBlock, err = searchContextResponse(query, limit, maxTokens, repoRoot)
+		}
+	}
 	if err != nil {
 		var notFound appsearch.IndexNotFoundError
 		if errors.As(err, &notFound) {
 			return WorkIntakeResponse{
 				State: "blocked_missing_index",
 				Retrieval: WorkIntakeRetrieval{
-					Query:  input,
+					Query:  query,
 					Budget: maxTokens,
 				},
-				Questions: []string{"Run `hawp search index` and `hawp search embed`, then retry intake."},
+				Questions: []string{"Run `hawp search index`, then retry intake. Embeddings are optional."},
 				Warnings:  []string{notFound.Error()},
 			}, nil
 		}
@@ -189,7 +205,7 @@ func runWorkIntake(ctx context.Context, repoRoot, input string, limit, maxTokens
 				Query:  contextBlock.Query,
 				Budget: maxTokens,
 			},
-			Questions: []string{"No indexed HAWP context matched this request. Ask the user for the missing background or index the relevant documents, then retry intake."},
+			Questions: []string{"No indexed HAWP context matched this request. Retry with focused query terms or a work ID. Check the index and ask for missing background if needed."},
 			Warnings:  []string{"No search results were found; no draft was produced."},
 		}, nil
 	}

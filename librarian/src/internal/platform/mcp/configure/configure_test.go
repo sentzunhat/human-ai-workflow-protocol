@@ -98,53 +98,6 @@ func TestConfigureFreshAndRepeat(t *testing.T) {
 	if !strings.Contains(string(agent), "empty results do not prove a file or work record is absent") {
 		t.Fatalf("Copilot agent should treat empty search results as inconclusive:\n%s", agent)
 	}
-	agent, err := os.ReadFile(agentPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	agentText := string(agent)
-	for _, deniedTool := range []string{"  - edit\n", "  - execute\n", "  - hawp/hawp_work_new\n", "  - hawp/hawp_work_doc\n", "  - hawp/hawp_work_reshape\n"} {
-		if strings.Contains(agentText, deniedTool) {
-			t.Fatalf("default Copilot agent grants write-capable tool %q:\n%s", strings.TrimSpace(deniedTool), agentText)
-		}
-	}
-	if !strings.Contains(agentText, "does not grant workspace edit/execute or HAWP work-record write tools") {
-		t.Fatal("default Copilot agent does not document its limited permissions")
-	}
-	frontmatterEnd := strings.Index(agentText, "\n---\n")
-	toolsStart := strings.Index(agentText, "tools:\n")
-	if toolsStart < 0 || frontmatterEnd <= toolsStart {
-		t.Fatalf("Copilot agent has no valid tools frontmatter:\n%s", agentText)
-	}
-	var actualTools []string
-	for _, line := range strings.Split(agentText[toolsStart+len("tools:\n"):frontmatterEnd], "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" {
-			continue
-		}
-		if !strings.HasPrefix(line, "- ") {
-			t.Fatalf("unexpected Copilot tool entry %q", line)
-		}
-		actualTools = append(actualTools, strings.TrimPrefix(line, "- "))
-	}
-	expectedTools := append(append([]string{}, hawpCopilotWorkspaceTools...), hawpCopilotTools...)
-	if len(actualTools) != len(expectedTools) {
-		t.Fatalf("Copilot tools = %v, want exactly %v", actualTools, expectedTools)
-	}
-	for i := range expectedTools {
-		if actualTools[i] != expectedTools[i] {
-			t.Fatalf("Copilot tools = %v, want exactly %v", actualTools, expectedTools)
-		}
-	}
-	if strings.Contains(string(agent), "hawp/*") || !strings.Contains(string(agent), "target: github-copilot") {
-		t.Fatalf("Copilot agent should enumerate HAWP tools and target GitHub Copilot:\n%s", agent)
-	}
-	if !strings.Contains(string(agent), "normal confirmation prompts") {
-		t.Fatalf("Copilot agent should preserve client approval prompts:\n%s", agent)
-	}
-	if !strings.Contains(string(agent), "empty results do not prove a file or work record is absent") {
-		t.Fatalf("Copilot agent should treat empty search results as inconclusive:\n%s", agent)
-	}
 	ignore, err := os.ReadFile(filepath.Join(root, ".gitignore"))
 	if err != nil {
 		t.Fatal(err)
@@ -153,53 +106,6 @@ func TestConfigureFreshAndRepeat(t *testing.T) {
 		if strings.Count(string(ignore), entry) != 1 {
 			t.Fatalf("gitignore entry %q count = %d, content:\n%s", entry, strings.Count(string(ignore), entry), ignore)
 		}
-	}
-}
-
-func TestConfigureRefusesMarkedCustomCopilotAgentBeforeWrites(t *testing.T) {
-	root := configureFixture(t)
-	agentPath := filepath.Join(root, ".github", "agents", "hawp.agent.md")
-	if err := os.MkdirAll(filepath.Dir(agentPath), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	custom := []byte(hawpAgentMarker + "\ncustomized permissions\n")
-	if err := os.WriteFile(agentPath, custom, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := Configure(root, []string{"claude", "github"}); err == nil || !strings.Contains(err.Error(), "refusing to overwrite") {
-		t.Fatalf("expected clear Copilot conflict, got %v", err)
-	}
-	got, err := os.ReadFile(agentPath)
-	if err != nil || string(got) != string(custom) {
-		t.Fatalf("custom marked Copilot agent changed: %s, %v", got, err)
-	}
-	if _, err := os.Stat(filepath.Join(root, ".mcp.json")); !os.IsNotExist(err) {
-		t.Fatalf("Claude config was written before Copilot conflict: %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(root, ".vscode/mcp.json")); !os.IsNotExist(err) {
-		t.Fatalf("Copilot MCP config was written before agent conflict: %v", err)
-	}
-}
-
-func TestConfigureRefusesUnmanagedCopilotAgentBeforeWrites(t *testing.T) {
-	root := configureFixture(t)
-	agentPath := filepath.Join(root, ".github", "agents", "hawp.agent.md")
-	if err := os.MkdirAll(filepath.Dir(agentPath), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	custom := []byte("---\nname: My HAWP agent\n---\nKeep this custom agent.\n")
-	if err := os.WriteFile(agentPath, custom, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := Configure(root, []string{"claude", "github"}); err == nil {
-		t.Fatal("overwrote an unmanaged Copilot agent")
-	}
-	got, err := os.ReadFile(agentPath)
-	if err != nil || string(got) != string(custom) {
-		t.Fatalf("custom Copilot agent changed: %s, %v", got, err)
-	}
-	if _, err := os.Stat(filepath.Join(root, ".mcp.json")); !os.IsNotExist(err) {
-		t.Fatalf("Claude config was written before Copilot preflight completed: %v", err)
 	}
 }
 
@@ -460,5 +366,31 @@ func TestManagedWritesReplaceHardLinks(t *testing.T) {
 				t.Fatalf("managed destination was not replaced: %q", gotManaged)
 			}
 		})
+	}
+}
+
+func TestVSCodeWorkspaceLaunch(t *testing.T) {
+	root := configureFixture(t)
+	if err := Configure(root, []string{"github"}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(root, ".vscode", "mcp.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(string(data), "${workspaceFolder}") != 2 || !strings.Contains(string(data), "${workspaceFolder}/.hawp/bin/hawp") {
+		t.Fatalf("expected workspace-relative executable and repository root: %s", data)
+	}
+}
+
+func TestCheckedInCopilotAgentMatchesGenerator(t *testing.T) {
+	// This source checkout is also a consumer. Drift blocks its configuration preflight.
+	path := filepath.Join("..", "..", "..", "..", "..", "..", ".github", "agents", "hawp.agent.md")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.ReplaceAll(string(data), "\r\n", "\n") != string(githubCopilotAgentContent()) {
+		t.Fatal("checked-in HAWP agent differs from generated Copilot defaults")
 	}
 }

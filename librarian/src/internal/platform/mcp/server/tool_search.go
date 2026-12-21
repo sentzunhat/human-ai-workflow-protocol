@@ -19,7 +19,7 @@ const contextRadius = 40 // lines above/below source line for context window
 func searchToolDef() map[string]any {
 	return map[string]any{
 		"name":        "hawp_search",
-		"description": "Search indexed HAWP kit and work documents. By default returns structured results with source path, relevance, chunk content, and line positions. Pass context:true to instead receive a single deduplicated, token-capped markdown block ready for LLM injection (Jaccard dedup + greedy token cap applied before formatting). Run `hawp search index` then `hawp search embed` first to build the index.",
+		"description": "Search indexed HAWP kit and work documents. By default returns structured results with source path, relevance, chunk content, and line positions. Pass context:true to instead receive a single deduplicated, token-capped markdown block ready for LLM injection (Jaccard dedup + greedy token cap applied before formatting). Run `hawp search index` first. Embeddings are optional.",
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{

@@ -9,10 +9,12 @@ Copilot CLI, or remote containers. Those require host-specific setup.
 `hawp init --provider github` syncs the GitHub instruction overlay and writes
 the repo-local MCP configuration plus a HAWP custom agent. Use
 `hawp mcp configure --provider github` when you want MCP configuration without
-provisioning or kit sync. It generates `.github/agents/hawp.agent.md` with the
-seven HAWP MCP tools and VS Code workspace `read`, `search`, `edit`, and
-`execute` tools. The custom agent scopes availability only; verify Copilot's
-client-managed trust and confirmation behavior separately.
+provisioning or kit sync. It writes `.vscode/mcp.json` with workspace-relative
+paths and generates `.github/agents/hawp.agent.md`. The agent lists VS Code
+`read` and `search` plus `hawp/hawp_search`, `hawp/hawp_usage` and
+`hawp/hawp_work_intake`. It omits edits, execution and record creation.
+Use a separately authorized session for validation or writes. Setup refuses
+to replace a differing agent file. Review any existing customization first.
 
 Merge this entry into `.vscode/mcp.json`; retain other servers and settings:
 
@@ -34,25 +36,19 @@ on that host, not your local computer.
 
 ## Verify
 
-Use this strict connection-test prompt:
+Run `MCP: List Servers` and inspect HAWP. Select the HAWP agent and verify
+the enabled tools and client confirmation prompts. After `hawp search index`,
+try this read-only test with an indexed phrase from the workspace.
 
 ```text
-Discover the MCP tools available in this conversation. If hawp_work_validate
-is exposed (possibly with a client prefix), invoke it through MCP and report
-the exact tool name, repository path, and validation result.
-Do not use terminal commands, scripts, tasks, or shell fallback for this test.
-If the tool is unavailable, report MCP TOOL UNAVAILABLE and stop.
-Do not create or modify work items or configurations.
+Use only HAWP MCP. Search for "backlog alignment" and report the source.
+Call hawp_work_intake with input "Review backlog alignment without editing"
+and query "backlog alignment". Report state and retrieval.query.
+If a tool is unavailable or blocked, report that and stop. Do not write files.
 ```
 
-The user-supplied 2026-09-06 report ran a terminal command, so it establishes
-CLI validation only. `work validate` checks work integrity, while the MCP tool
-also checks kit and links. The CLI supports `--work-root` or `--hawp-root`,
-not `--repo-root`; older builds silently ignored that unsupported flag.
-
-Run VS Code's `MCP: List Servers`, select HAWP, and review/start the server.
-In a tool-enabled Copilot conversation, call `hawp_work_validate` and confirm
-the repository before authorizing writes.
+Intake also needs a local model. Check the draft against the original request.
+A running server alone does not establish successful tool calls.
 
 VS Code uses `servers`, unlike Claude's `mcpServers`. Its Agent Host does
 not read `.vscode/mcp.json` directly; VS Code forwards supported configurations.

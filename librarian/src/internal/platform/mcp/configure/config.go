@@ -54,8 +54,13 @@ func cursorServerEntry(repoRoot string) map[string]any {
 // vscodeServerEntry uses the workspace MCP shape consumed by VS Code's
 // GitHub/Copilot integration. Keep this repo-local so init never writes to a
 // user's global VS Code profile.
-func vscodeServerEntry(repoRoot string) map[string]any {
-	return cursorServerEntry(repoRoot)
+func vscodeServerEntry() map[string]any {
+	const root = "${workspaceFolder}"
+	return map[string]any{
+		"type":    "stdio",
+		"command": filepath.ToSlash(hawpBinaryPath(root)),
+		"args":    []string{"mcp", "--repo-root", root},
+	}
 }
 
 // WriteProviderConfigs writes (or merges) the hawp MCP server entry into the
@@ -150,7 +155,7 @@ func writeProviderConfigs(repoRoot string, providers []string) error {
 			if err := os.MkdirAll(dir, 0o755); err != nil {
 				return wrapErr("github", err)
 			}
-			if err := writeServerJSON(filepath.Join(dir, "mcp.json"), vscodeServerEntry(repoRoot), "servers"); err != nil {
+			if err := writeServerJSON(filepath.Join(dir, "mcp.json"), vscodeServerEntry(), "servers"); err != nil {
 				return wrapErr("github", err)
 			}
 			agentPath := filepath.Join(repoRoot, ".github", "agents", "hawp.agent.md")
@@ -159,8 +164,6 @@ func writeProviderConfigs(repoRoot string, providers []string) error {
 			}
 			written = append(written, "github")
 			fmt.Println("MCP: wrote .vscode/mcp.json (GitHub/Copilot)")
-			fmt.Println("MCP: wrote .github/agents/hawp.agent.md with read-only workspace and HAWP tools")
-			fmt.Println("  Select the HAWP agent in Copilot; approve tool calls when prompted.")
 			fmt.Println("MCP: wrote .github/agents/hawp.agent.md with read-only workspace and HAWP tools")
 			fmt.Println("  Select the HAWP agent in Copilot; approve tool calls when prompted.")
 

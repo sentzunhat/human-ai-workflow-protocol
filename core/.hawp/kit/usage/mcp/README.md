@@ -1,7 +1,6 @@
 # HAWP MCP Worker Guides
 
-Scope: v0.0.24 branch behavior, verified 2026-09-24. This does not claim
-v0.0.24 is published or that every provider has passed a live connection test.
+Scope covers the 0.0.26 source tree. Check the installed binary before setup.
 
 - [Agent installation instructions](install-agent.md)
 - [Codex](codex.md)
@@ -61,12 +60,12 @@ text while updating launch values and adding missing defaults. Unsupported
 layouts require manual merge; there is no force-overwrite flag.
 JSON and Codex validation occur before any selected config is
 written, but later filesystem write failures are not an all-or-nothing transaction.
-Continue prints a user-config block; GitHub writes repo-local
-`.vscode/mcp.json` and generates `.github/agents/hawp.agent.md` with the seven
-HAWP MCP tools plus VS Code workspace `read`, `search`, `edit`, and `execute`
-tools in its allowlist. This scopes availability only and does not configure
-approval; verify trust and confirmation behavior in the client. Exit 0 is not
-client connection proof.
+Continue prints a user-config block. GitHub writes workspace-relative
+`.vscode/mcp.json` and generates `.github/agents/hawp.agent.md` with VS Code
+`read` and `search` plus `hawp_search`, `hawp_usage` and `hawp_work_intake`.
+Codex lists all seven server tools. Each client manages approvals.
+Check the [verification guide](verification.md) for connection tests.
+
 Both `configure` and `init` now share the preserving Codex merge; `init` still
 performs provisioning and kit sync. See the Codex guide for supported layouts.
 
@@ -81,6 +80,11 @@ information as unknown instead of inventing requirements, approval, or evidence.
 
 The HAWP shape names are `output` and `checkpoint`; in MCP JSON responses these
 are serialized as `output_spec` and `done_signal` respectively.
+
+For a long request, pass the original text as `input` and a work ID or
+focused terms as `query`. Lexical search requires all terms in one chunk.
+Without a separate query, an empty search retries one unambiguous eight-digit
+hexadecimal ID. Check `retrieval.query` and review the draft against the request.
 
 Prefer `hawp_work_intake` when it is available. It runs indexed search and
 request reshape in one MCP call, then returns a structured state:
@@ -105,6 +109,9 @@ turn a request into an intake plan unless the caller also shapes it. Use
 `hawp_work_intake` for the combined path.
 
 ## Instructions For A Digital Worker
+
+These instructions require a write-capable client. For read-only Copilot
+sessions, follow the [VS Code check](github-copilot.md#verify).
 
 ```text
 Read .hawp/kit/start-here.md and .hawp/work/BACKLOG.md.
