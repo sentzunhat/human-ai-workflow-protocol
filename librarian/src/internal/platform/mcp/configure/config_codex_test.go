@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -32,13 +33,13 @@ func TestCodexMigrationPreservesCustomSettingsAndComments(t *testing.T) {
 		t.Fatal(err)
 	}
 	server := doc["mcp_servers"].(map[string]any)["hawp"].(map[string]any)
-	if server["enabled"] != false || server["command"] != hawpBinaryPath(root) || server["cwd"] != root {
+	if server["enabled"] != false || !validLaunch(server, root) {
 		t.Fatalf("bad migration: %s", out)
 	}
 	if !reflect.DeepEqual(server["enabled_tools"], []any{"hawp_search", "hawp_usage", "hawp_work_intake", "hawp_work_new", "hawp_work_validate", "hawp_work_doc", "hawp_work_reshape"}) {
 		t.Fatalf("Codex tool allowlist was not upgraded: %s", out)
 	}
-	if !reflect.DeepEqual(server["args"], []any{"mcp", "--repo-root", root, "--no-update-check"}) {
+	if args := server["args"].([]any); len(args) != 4 || args[3] != "--no-update-check" {
 		t.Fatalf("lost args: %s", out)
 	}
 	again, err := mergeCodexTOML(out, root)
@@ -86,13 +87,25 @@ func TestCodexMigrationExistingRootAndEmptyTable(t *testing.T) {
 	}
 }
 
-func TestCodexLaunchArgsInjectRootBeforeUserOptions(t *testing.T) {
-	got, err := codexLaunchArgs([]any{"mcp", "--no-update-check"}, "/repo")
-	if err != nil {
-		t.Fatal(err)
+func validLaunch(server map[string]any, root string) bool {
+	if runtime.GOOS == "windows" {
+		return server["command"] == hawpBinaryPath(root) && server["cwd"] == root
 	}
-	want := []any{"mcp", "--repo-root", "/repo", "--no-update-check"}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("codexLaunchArgs() = %#v, want %#v", got, want)
+	args, ok := server["args"].([]any)
+	return server["command"] == "sh" && server["cwd"] == nil && ok && len(args) >= 3 && args[0] == "-c" && args[1] == codexScript && args[2] == "hawp"
+}
+
+func TestCodexMigrationAfterMove(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("native Windows launcher")
+	}
+	input := "[mcp_servers.hawp]\ncwd='/old' # keep me\ncommand='/old/.hawp/bin/hawp'\nargs=['mcp','--no-update-check','--repo-root=/old']\n"
+	out, err := mergeCodexTOML([]byte(input), "/new")
+	if err != nil || strings.Contains(string(out), "/old") || strings.Contains(string(out), "/new") || !strings.Contains(string(out), "# keep me") || !strings.Contains(string(out), "--no-update-check") {
+		t.Fatal(string(out), err)
+	}
+	again, err := mergeCodexTOML(out, "/moved")
+	if err != nil || !bytes.Equal(again, out) {
+		t.Fatal(string(again), err)
 	}
 }

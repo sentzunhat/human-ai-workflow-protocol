@@ -13,7 +13,7 @@ import (
 
 // Rewrite updates only supplied fields; existing equal values remain byte-for-byte
 // unchanged. The caller supplies only missing defaults, not existing policy keys.
-func Rewrite(data []byte, path []string, fields map[string]any) ([]byte, error) {
+func Rewrite(data []byte, path []string, fields map[string]any, remove ...string) ([]byte, error) {
 	encodedFields, err := toml.Marshal(fields)
 	if err != nil {
 		return nil, err
@@ -49,6 +49,14 @@ func Rewrite(data []byte, path []string, fields map[string]any) ([]byte, error) 
 			return nil, fmt.Errorf("unsupported replacement value")
 		}
 		values[key] = string(bytes.TrimSpace(raw))
+	}
+	// Empty string is never an encoded TOML value. Use it to remove a
+	// managed assignment while preserving any trailing comment.
+	for _, key := range remove {
+		if _, exists := table[key]; exists {
+			values[key] = ""
+			delete(table, key)
+		}
 	}
 	edits, err := locateEdits(data, path, values)
 	if err != nil {

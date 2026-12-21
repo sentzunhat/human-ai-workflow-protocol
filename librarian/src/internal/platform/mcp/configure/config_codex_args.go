@@ -5,32 +5,27 @@ import (
 	"strings"
 )
 
-func codexLaunchArgs(raw any, root string) ([]any, error) {
+func codexExtraOptions(raw any) ([]any, error) {
 	if raw == nil {
-		return []any{"mcp", "--repo-root", root}, nil
+		return nil, nil
 	}
 	args, ok := raw.([]any)
 	if !ok {
 		return nil, fmt.Errorf("HAWP args must be a string array")
 	}
-	args = append([]any(nil), args...)
+
 	for _, arg := range args {
 		if _, ok := arg.(string); !ok {
 			return nil, fmt.Errorf("HAWP args must be strings")
 		}
 	}
 	if len(args) == 0 {
-		return []any{"mcp", "--repo-root", root}, nil
+		return nil, nil
 	}
 	if args[0] != "mcp" {
 		return nil, fmt.Errorf("custom HAWP invocation requires manual merge")
 	}
-	// Keep the managed repository root before all user-supplied options. This
-	// avoids changing the meaning of user arguments that use a separator and
-	// makes the generated invocation's ownership boundary explicit.
-	if len(args) == 1 {
-		return append(args, "--repo-root", root), nil
-	}
+	var options []any
 	found := false
 	for i := 1; i < len(args); i++ {
 		arg := args[i].(string)
@@ -50,14 +45,10 @@ func codexLaunchArgs(raw any, root string) ([]any, error) {
 					return nil, fmt.Errorf("missing HAWP repo-root value")
 				}
 				i++
-				args[i] = root
-			} else {
-				args[i] = "--repo-root=" + root
 			}
+			continue
 		}
+		options = append(options, arg)
 	}
-	if !found {
-		args = append([]any{"mcp", "--repo-root", root}, args[1:]...)
-	}
-	return args, nil
+	return options, nil
 }

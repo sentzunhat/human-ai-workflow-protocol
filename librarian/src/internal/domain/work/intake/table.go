@@ -12,6 +12,8 @@ import (
 func InsertNewItem(backlog string, item NewItemInput, date string) (string, error) {
 	lines := strings.Split(backlog, "\n")
 	active := false
+	empty := -1
+	otherContent := false
 	for n, line := range lines {
 		trimmed := strings.TrimSpace(line)
 		if trimmed == "## Active Work" {
@@ -21,7 +23,15 @@ func InsertNewItem(backlog string, item NewItemInput, date string) (string, erro
 		if active && strings.HasPrefix(trimmed, "## ") {
 			break
 		}
-		if !active || !strings.HasPrefix(trimmed, "|") {
+		if !active || trimmed == "" || trimmed == "---" {
+			continue
+		}
+		if trimmed == "_No active work._" && empty < 0 {
+			empty = n
+			continue
+		}
+		if !strings.HasPrefix(trimmed, "|") {
+			otherContent = true
 			continue
 		}
 		headers := table.Cells(trimmed)
@@ -65,10 +75,23 @@ func InsertNewItem(backlog string, item NewItemInput, date string) (string, erro
 			insertAt++
 		}
 		row := "| " + strings.Join(cells, " | ") + " |"
+		if strings.HasSuffix(lines[n], "\r") {
+			row += "\r"
+		}
 		out := append([]string{}, lines[:insertAt]...)
 		out = append(out, row)
 		out = append(out, lines[insertAt:]...)
 		return strings.Join(out, "\n"), nil
+	}
+	// Bootstrap only the shipped empty state. Reuse the table writer for
+	// escaping, column mapping and the plan link.
+	if empty >= 0 && !otherContent {
+		newline := "\n"
+		if strings.HasSuffix(lines[empty], "\r") {
+			newline = "\r\n"
+		}
+		lines[empty] = "| UUID | Type | Title | Status | Owner | Plan File | Updated |" + newline + "| --- | --- | --- | --- | --- | --- | --- |" + strings.TrimSuffix(newline, "\n")
+		return InsertNewItem(strings.Join(lines, "\n"), item, date)
 	}
 	return "", fmt.Errorf("BACKLOG.md has no supported Active Work table")
 }

@@ -18,12 +18,16 @@ func hawpBinaryPath(repoRoot string) string {
 	return filepath.Join(repoRoot, ".hawp", "bin", name)
 }
 
-// codexTOMLBlock returns the TOML snippet appended to .codex/config.toml for the
-// hawp server. Codex does not resolve relative command paths or cwd relative to
-// the project root for project-scoped configs, so both must be absolute.
+// Resolve the checkout at launch. User options are positional parameters,
+// never interpolated into shell code. Outside Git, start at the project root.
+const codexScript = `root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$PWD; cd "$root" || exit 1; exec ./.hawp/bin/hawp mcp --repo-root "$root" "$@"`
+
 func codexTOMLBlock(repoRoot string) string {
-	bin := hawpBinaryPath(repoRoot)
-	return fmt.Sprintf("\n[mcp_servers.hawp]\ncommand = %q\nargs = [\"mcp\", \"--repo-root\", %q]\ncwd = %q\nenabled = true\nstartup_timeout_sec = 30\ntool_timeout_sec = 60\nenabled_tools = [\"hawp_search\", \"hawp_usage\", \"hawp_work_intake\", \"hawp_work_new\", \"hawp_work_validate\", \"hawp_work_doc\", \"hawp_work_reshape\"]\n", bin, repoRoot, repoRoot)
+	launch := fmt.Sprintf("command = \"sh\"\nargs = [\"-c\", %q, \"hawp\"]\n", codexScript)
+	if runtime.GOOS == "windows" {
+		launch = fmt.Sprintf("command = %q\nargs = [\"mcp\", \"--repo-root\", %q]\ncwd = %q\n", hawpBinaryPath(repoRoot), repoRoot, repoRoot)
+	}
+	return "\n[mcp_servers.hawp]\n" + launch + "enabled = true\nstartup_timeout_sec = 30\ntool_timeout_sec = 60\nenabled_tools = [\"hawp_search\", \"hawp_usage\", \"hawp_work_intake\", \"hawp_work_new\", \"hawp_work_validate\", \"hawp_work_doc\", \"hawp_work_reshape\"]\n"
 }
 
 // claudeServerEntry returns the MCP server config block written for Claude

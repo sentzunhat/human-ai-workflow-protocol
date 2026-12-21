@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 
 	"github.com/pelletier/go-toml/v2"
 	"github.com/sentzunhat/hawp/librarian/src/internal/infrastructure/filesystem"
@@ -53,15 +54,28 @@ func mergeCodexTOML(data []byte, root string) ([]byte, error) {
 			return nil, fmt.Errorf("HAWP command must be a string")
 		}
 	}
-	args, err := codexLaunchArgs(server["args"], root)
+	raw := server["args"]
+	if a, ok := raw.([]any); ok && len(a) >= 2 && a[0] == "-c" {
+		if len(a) == 2 && a[1] == `root=$(git rev-parse --show-toplevel) || exit 1; cd "$root" || exit 1; exec ./.hawp/bin/hawp mcp --repo-root "$root"` {
+			raw = nil
+		} else if len(a) >= 3 && a[1] == codexScript && a[2] == "hawp" {
+			raw = append([]any{"mcp"}, a[3:]...)
+		}
+	}
+	options, err := codexExtraOptions(raw)
 	if err != nil {
 		return nil, err
 	}
 	fields := map[string]any{
 		"command":       want["command"],
-		"args":          args,
-		"cwd":           root,
+		"args":          append(want["args"].([]any), options...),
 		"enabled_tools": want["enabled_tools"],
+	}
+	var remove []string
+	if runtime.GOOS == "windows" {
+		fields["cwd"] = root
+	} else {
+		remove = []string{"cwd"}
 	}
 	for key, value := range want {
 		if _, exists := server[key]; !exists {
@@ -70,7 +84,7 @@ func mergeCodexTOML(data []byte, root string) ([]byte, error) {
 			}
 		}
 	}
-	return tomlconfig.Rewrite(data, []string{"mcp_servers", "hawp"}, fields)
+	return tomlconfig.Rewrite(data, []string{"mcp_servers", "hawp"}, fields, remove...)
 }
 
 func writeCodexTOML(path, root string) error {

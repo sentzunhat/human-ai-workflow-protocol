@@ -218,3 +218,25 @@ func TestInsertActiveRowNoTrailingSection(t *testing.T) {
 		t.Errorf("new row should be appended after existing rows")
 	}
 }
+
+func TestFirstItemFromEmptyBacklog(t *testing.T) {
+	const base = "## Active Work\n\n_No active work._\n\n---\n\n## Recently Closed\n\nHistory\n"
+	item := NewItemInput{UUID: "abcd1234-5678-90ab-cdef-1234567890ab", Type: "bug", Title: "First"}
+	if _, err := InsertNewItem(strings.Replace(base, "_No", "Keep me\n_No", 1), item, "today"); err == nil {
+		t.Fatal("unexpected bootstrap over custom text")
+	}
+	for _, nl := range []string{"\n", "\r\n"} {
+		data := strings.ReplaceAll(base, "\n", nl)
+		for _, id := range []string{"abcd1234", "efab5678"} {
+			item.UUID = id + item.UUID[8:]
+			var err error
+			data, err = InsertNewItem(data, item, "today")
+			if err != nil || !strings.Contains(data, item.PlanRelativePath()) {
+				t.Fatal(data, err)
+			}
+		}
+		if strings.Count(data, "| UUID |") != 1 || strings.Count(data, "| inbox |") != 2 || strings.Contains(data, "_No active") || !strings.HasSuffix(data, "History"+nl) || strings.Contains(strings.ReplaceAll(data, nl, ""), "\n") {
+			t.Fatal(data)
+		}
+	}
+}

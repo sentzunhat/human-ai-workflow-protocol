@@ -12,9 +12,14 @@ Prefer MCP-only setup when HAWP is already installed:
 
 This creates a new config or updates an explicit HAWP table without replacing
 custom policies, environment settings, unrelated servers, or surrounding comments.
-Quoted table names and multiline values are supported. Existing disabled state,
-tool restrictions, and timeouts remain unchanged; missing defaults are added.
-Only command, repository-root arguments, and cwd are updated.
+Quoted table names and multiline values are supported. Existing disabled state
+and timeouts remain unchanged. Setup refreshes the HAWP tool list and launch
+settings. Review the tool list before enabling the server.
+
+On macOS and Linux, start Codex inside the trusted Git checkout. The launcher
+uses the current Git root, so a moved checkout needs no path edits. Outside
+Git, start at the project root. Setup removes the old HAWP working directory
+override. Each checkout needs its own installed binary.
 
 Malformed/duplicate TOML, remote servers, inline or dotted-only HAWP tables,
 and comments embedded inside a launch value that must change are refused
@@ -36,12 +41,13 @@ preserving unrelated tables and existing HAWP policy settings:
 
 ```toml
 [mcp_servers.hawp]
-command = "<repo-root-abs>/.hawp/bin/hawp"
-args = ["mcp", "--repo-root", "<repo-root-abs>"]
+command = "sh"
+args = ["-c", 'root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$PWD; cd "$root" || exit 1; exec ./.hawp/bin/hawp mcp --repo-root "$root" "$@"', "hawp"]
 enabled = true
 ```
 
-Use `hawp.exe` and correctly escaped paths on Windows. Avoid defining the
+On Windows, rerun setup after moving the checkout. It uses native absolute
+paths to `hawp.exe` without requiring a POSIX shell. Avoid defining the
 same server twice across project, user, or plugin configuration scopes.
 
 ## Verify
