@@ -483,3 +483,16 @@ kept the requested Codex and VS Code scope. Drafts still need human review.
 - Go suite passed (75 packages with tests), including targeted provider
   and Ollama checks. Go vet, govulncheck, npm ci, npm audit, website
   type checking and production build passed. Cursor remains separate.
+
+### Live Copilot result
+
+On 2026-12-20 the HAWP agent in VS Code 1.151.0 completed the approved
+read-only test with manual, one-time confirmations for both tools.
+`hawp_search` returned `.hawp/kit/references/backlog-alignment.md`.
+`hawp_work_intake` took input “Review backlog alignment without edits”,
+returned `ready_for_work_new` and reported `retrieval.query` as
+“backlog alignment”. Total chat time including confirmations was 2m 48s.
+No test work item was created in this checkout. The running host's exact
+binary digest was not established. The direct launch tests above separately
+verify the rebuilt binary. All six standard targets cross-compiled and local
+checksum verification passed for them and the kit bundle.

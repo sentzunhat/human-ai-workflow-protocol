@@ -31,7 +31,7 @@ not a release lock, version change, merge, or publication.
   and client verification in `2eea565c`; retain setup and allowlist checks in
   `b152c56c`. Priority live tool-host clients are Codex, GitHub Copilot, and
   Cursor. Codex search, validation and intake returned results on 2026-12-20.
-  VS Code listed the HAWP agent. See the provider plan for client test limits.
+  VS Code Copilot search and intake passed. See the provider plan for test limits.
   Cursor setup/tool/approval verification remains open. Do not include the
   reusable prompt/skill/agent portability effort.
 - **`v0.0.26 — usage evidence and benefits`**: move usage metering out of the
