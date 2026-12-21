@@ -109,3 +109,13 @@ func TestCodexMigrationAfterMove(t *testing.T) {
 		t.Fatal(string(again), err)
 	}
 }
+
+func TestCodexMigratesSingleDashRoot(t *testing.T) {
+	for _, args := range []string{"'-repo-root=stale'", "'-repo-root','stale'"} {
+		input := "[mcp_servers.hawp]\nargs=['mcp'," + args + ",'--no-update-check']\n"
+		out, err := mergeCodexTOML([]byte(input), "current")
+		if err != nil || bytes.Contains(out, []byte("stale")) || !bytes.Contains(out, []byte("--no-update-check")) {
+			t.Fatalf("migration: %s, %v", out, err)
+		}
+	}
+}

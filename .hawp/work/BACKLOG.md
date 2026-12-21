@@ -115,6 +115,7 @@ Limited to the last 5–10 items.
 
 | ID                            | Type        | Title                                                                   | Closed     | Detail                                                        |
 | ----------------------------- | ----------- | ----------------------------------------------------------------------- | ---------- | ------------------------------------------------------------- |
+| `1763fe5e` | release | Prepare HAWP 0.0.26 and verify dependency and historical findings | 2026-12-20 | [plan](closed/2026/12/20/1763fe5e/plan.md) |
 | `2d55aa81` | bug | Portable Codex MCP configuration | 2026-12-20 | [plan](closed/2026/12/20/2d55aa81/plan.md) |
 | `d0b1cadc` | bug | Create first work item from empty backlog | 2026-12-20 | [plan](closed/2026/12/20/d0b1cadc/plan.md) |
 | `6d0254d1` | test | Run a contained Tlahcuiloa document-renderer compatibility trial | 2026-12-01 | [plan](closed/2026/12/01/6d0254d1/plan.md); [evidence](evidence/2026/12/01/6d0254d1/evidence.md); [status](status/2026/12/01/6d0254d1/status.md) |
@@ -124,7 +125,6 @@ Limited to the last 5–10 items.
 | `d605db54` | release | Prepare v0.0.24 release without a tracked binary | 2026-09-30 | [plan](closed/2026/09/30/d605db54/plan.md) |
 | `a91cfdbe` | improvement | Restore coordination and harness guidance to the canonical kit | 2026-09-30 | [plan](closed/2026/09/30/a91cfdbe-5a15-4475-b588-ea82d3bec588/plan.md) |
 | `c9e2225a` | bug | Close root ancestry gaps across MCP and filesystem guards | 2026-09-29 | [plan](closed/2026/09/29/c9e2225a/plan.md) |
-| `0fdd9893` | bug | Fix PR 41 context and SQLite review findings | 2026-09-29 | [plan](closed/2026/09/29/0fdd9893/plan.md) |
 ---
 
 ## Archive

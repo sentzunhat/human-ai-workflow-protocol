@@ -35,12 +35,15 @@ func codexExtraOptions(raw any) ([]any, error) {
 		if arg == "--" {
 			return nil, fmt.Errorf("HAWP argument separator requires manual merge")
 		}
-		if arg == "--repo-root" || strings.HasPrefix(arg, "--repo-root=") {
+		// Go flags accept both spellings. A retained root would override
+		// the launcher because user options follow the generated root.
+		name, _, inline := strings.Cut(arg, "=")
+		if name == "--repo-root" || name == "-repo-root" {
 			if found {
 				return nil, fmt.Errorf("duplicate HAWP repo-root arguments")
 			}
 			found = true
-			if arg == "--repo-root" {
+			if !inline {
 				if i+1 == len(args) || strings.HasPrefix(args[i+1].(string), "--") {
 					return nil, fmt.Errorf("missing HAWP repo-root value")
 				}
