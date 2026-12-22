@@ -8,6 +8,8 @@ on:
             - distribution/sources/**
             - distribution/generated/**
             - core/providers/shared/**
+            - core/.hawp/kit/**
+            - scripts/package-kit.sh
             - librarian/src/internal/application/distribution/**
             - librarian/src/internal/application/providersync/**
             - librarian/src/internal/domain/distribution/**
@@ -23,6 +25,8 @@ on:
             - distribution/sources/**
             - distribution/generated/**
             - core/providers/shared/**
+            - core/.hawp/kit/**
+            - scripts/package-kit.sh
             - librarian/src/internal/application/distribution/**
             - librarian/src/internal/application/providersync/**
             - librarian/src/internal/domain/distribution/**
@@ -61,3 +65,20 @@ jobs:
                   echo "Generated outputs are stale. Run 'cd librarian/src && go run ./cmd/hawp distribution sync' and commit the updates."
                   git --no-pager diff -- distribution/generated core/providers/.github/instructions core/providers/.cursor/rules core/providers/.continue/rules
                   exit 1
+
+            - name: Check the release kit matches the canonical install kit
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  stage=$(mktemp -d)
+                  bash scripts/package-kit.sh "$stage/bundle.tar.gz"
+                  tar -xzf "$stage/bundle.tar.gz" -C "$stage"
+                  diff -qr --exclude=.DS_Store core/.hawp/kit "$stage/kit"
+                  test -s "$stage/providers/manifest.yaml"
+                  for provider in .claude .codex .cursor .continue .github; do
+                      test -d "$stage/providers/$provider"
+                  done
+                  # The kit references the separately seeded consumer work scaffold.
+                  cp -R core/.hawp/work "$stage/work"
+                  cd librarian/src
+                  go run ./cmd/hawp kit validate --kit-path "$stage/kit"

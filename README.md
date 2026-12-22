@@ -134,6 +134,17 @@ and `providers sync`.
 
 ## Start in five minutes
 
+**No install:** Open a text editor and save the five fields from the
+[world-clock work item](core/.hawp/kit/examples/world-clock-handoff.md) as
+`task.md`. Give it to a teammate or a fresh chat. Can they name the next
+action and the result they need before touching any code? That's your first
+HAWP handoff. You don't need Git, an account, a CLI or a model provider to
+write or read it.
+
+**Optional tooling:** Install a provider when you want editor integration.
+The CLI can validate your repository's work records or search a larger kit;
+it doesn't verify that a learner's app works.
+
 Each guide is a single copy-paste block. Safe to re-run. Never overwrites `.hawp/work/`.
 
 | Provider | Install | Update |

@@ -6,6 +6,13 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.27] - 2026-12-22
+
+- Start HAWP in Markdown without installing the CLI. A world-clock example
+  teaches how to hand off the first unverified step without replacing greetings.
+- Build the release kit bundle from the same canonical kit shipped by the
+  provider guides, rather than from the maintainer checkout's installed copy.
+
 ## [0.0.26] - 2026-12-20
 
 ### Fixed
