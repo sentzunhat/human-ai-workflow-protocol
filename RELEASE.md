@@ -61,7 +61,11 @@ Or use GitHub Actions manual dispatch:
 
 ## Verify
 
-After the workflow finishes, confirm the release page has:
+After the workflow finishes, open the matching tag in
+[GitHub Releases](https://github.com/sentzunhat/human-ai-workflow-protocol/releases).
+GitHub's **Latest** badge can point to a stable release instead of the
+prerelease you just published. Expand **Assets** and confirm that this
+release has:
 
 - `hawp-darwin-amd64`
 - `hawp-darwin-arm64`
@@ -74,18 +78,23 @@ After the workflow finishes, confirm the release page has:
 
 Optional ORT tarballs may also be present for supported platforms.
 
-Check one downloaded binary:
+Check the Apple silicon macOS binary in an empty directory. Replace
+`RELEASE_TAG` with the tag you selected above. The remaining steps run only
+if both downloads and the checksum verification succeed.
 
 ```bash
-VERSION=<version>
-curl -L -o hawp-darwin-arm64 "https://github.com/sentzunhat/human-ai-workflow-protocol/releases/download/${VERSION}/hawp-darwin-arm64"
-curl -L -o checksums.txt "https://github.com/sentzunhat/human-ai-workflow-protocol/releases/download/${VERSION}/checksums.txt"
-grep ' hawp-darwin-arm64$' checksums.txt | shasum -a 256 -c -
-chmod +x hawp-darwin-arm64
-./hawp-darwin-arm64 version
+VERSION='RELEASE_TAG'
+BASE="https://github.com/sentzunhat/human-ai-workflow-protocol/releases/download/${VERSION}"
+curl -fL -o hawp-darwin-arm64 "${BASE}/hawp-darwin-arm64" &&
+  curl -fL -o checksums.txt "${BASE}/checksums.txt" &&
+  (set -o pipefail; grep ' hawp-darwin-arm64$' checksums.txt | shasum -a 256 -c -) &&
+  chmod +x hawp-darwin-arm64 &&
+  ./hawp-darwin-arm64 version
 ```
 
-Expected version output: the value of `VERSION`.
+Expected version output: the value of `VERSION`. This verifies that download,
+not the auto-update flow. To report an upgrade as verified, also check that
+`hawp update` completed and that the upgraded binary reports the target release.
 
 ## Downstream Provider Updates
 
