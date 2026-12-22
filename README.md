@@ -157,9 +157,15 @@ Each guide is a single copy-paste block. Safe to re-run. Never overwrites `.hawp
 
 Development channel guides: [distribution/generated/README.md](distribution/generated/README.md)
 
-The install and update guides download the latest published binary for the
-host platform, verify its release checksum, and place it at `.hawp/bin/hawp`
+The install and update guides download the published binary for the host
+platform, verify its release checksum, and place it at `.hawp/bin/hawp`
 (`hawp.exe` on Windows). The source checkout keeps this binary local.
+
+For a specific version or a manual download, open
+[GitHub Releases](https://github.com/sentzunhat/human-ai-workflow-protocol/releases),
+select the release you want (including any prerelease), and expand **Assets**.
+Never pair a binary with checksums from a different release. See the
+[release verification example](RELEASE.md#verify) for a checksum and version check.
 
 ```bash
 # Build the local search index
