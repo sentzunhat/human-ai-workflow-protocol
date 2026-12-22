@@ -27,12 +27,12 @@ func TestWriteCodexTOMLCreatesFile(t *testing.T) {
 	if !strings.Contains(content, "[mcp_servers.hawp]") {
 		t.Errorf(".codex/config.toml missing [mcp_servers.hawp], got:\n%s", content)
 	}
-	expectedBin := hawpBinaryPath(repoRoot)
-	if !strings.Contains(content, `command = "`+expectedBin+`"`) {
-		t.Errorf(".codex/config.toml missing absolute command path, got:\n%s", content)
+	var parsed map[string]any
+	if err := toml.Unmarshal(data, &parsed); err != nil {
+		t.Fatal(err)
 	}
-	if !strings.Contains(content, `cwd = "`+repoRoot+`"`) {
-		t.Errorf(".codex/config.toml missing absolute cwd, got:\n%s", content)
+	if !validLaunch(parsed["mcp_servers"].(map[string]any)["hawp"].(map[string]any), repoRoot) {
+		t.Fatal(content)
 	}
 	if !strings.Contains(content, `enabled = true`) {
 		t.Errorf(".codex/config.toml missing enabled=true, got:\n%s", content)
@@ -80,13 +80,12 @@ func TestWriteCodexTOMLUpgradesExistingRelativeBlock(t *testing.T) {
 		t.Fatal(err)
 	}
 	content := string(data)
-	expectedBin := hawpBinaryPath(repoRoot)
 	var parsed map[string]any
 	if err := toml.Unmarshal(data, &parsed); err != nil {
 		t.Fatal(err)
 	}
 	server := parsed["mcp_servers"].(map[string]any)["hawp"].(map[string]any)
-	if server["command"] != expectedBin || server["cwd"] != repoRoot {
+	if !validLaunch(server, repoRoot) {
 		t.Fatalf("launch paths were not migrated: %s", content)
 	}
 	if !reflect.DeepEqual(server["enabled_tools"], []any{"hawp_search", "hawp_usage", "hawp_work_intake", "hawp_work_new", "hawp_work_validate", "hawp_work_doc", "hawp_work_reshape"}) {
@@ -236,7 +235,7 @@ func TestProviderNativeCommandsCarryRepoRoot(t *testing.T) {
 			t.Fatalf("not native: %+v", entry)
 		}
 	}
-	if !strings.Contains(codexTOMLBlock(root), `args = ["mcp", "--repo-root",`) {
+	if !strings.Contains(codexTOMLBlock(root), `--repo-root`) {
 		t.Fatal("Codex lacks explicit root")
 	}
 }

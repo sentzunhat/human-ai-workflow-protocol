@@ -428,3 +428,71 @@ git status --short:
  M .hawp/work/BACKLOG.md
 ?? .hawp/work/active/09ee9986/
 ```
+
+## Follow-up: finish the Codex search acceptance path (2026-12-18)
+
+**Investigation.** PR #46’s exact build
+`a0f8b618c91878e17700c4724f92dd6dde154723` returned validation in
+Codex; its search did not return a client result before the session ended.
+The same build returned results through direct MCP. This identifies an
+evidence gap, not a verified Codex configuration or search implementation
+defect. Copilot completed both calls on the exact build on a later run.
+
+**Next action.** In a disposable repo, use the checked-in Codex setup guide
+and verify the effective command, cwd, root, executable identity, and visible
+tool IDs. Run one fixed synthetic search with ordinary interactive approval
+while the client remains open. Capture the actual result or distinguish
+unavailable tool, pending or denied approval, host exit, and returned tool
+error. If it still does not return, capture only the minimum local diagnostics
+needed to separate client configuration from result delivery. No persistent
+policy changes or production data. Cursor remains separate and unverified.
+
+The [capability catalog plan](../2eea565c/plan.md) owns the repeatable
+cross-client evidence format. Do not use a direct-MCP control or a successful
+validation call to mark Codex search passed.
+
+## Provider reconciliation on chore/fix-issues (2026-12-20)
+
+Compared 634bb5d0 with the previous 0.0.26 preparation at 6dde658f.
+Removed committed conflict markers, duplicate Go declarations and repeated
+work records. Preserved newer website patches and December follow-ups.
+Reconciled the checked-in Copilot agent with the read-only generator.
+VS Code now uses workspace variables. Codex uses the current checkout.
+
+The indexed ID b152c56c returned results but a full sentence containing it
+returned zero chunks. Intake now accepts focused query terms and retries a
+single eight-character hexadecimal ID on an empty implicit query. The
+original input remains intact. Mistral initially added Cursor from historical
+context. After separating background from the final request, both retests
+kept the requested Codex and VS Code scope. Drafts still need human review.
+
+- Connected Codex session returned search results for b152c56c, validation
+  with zero warnings, and ready_for_work_new for “Codex Copilot”. Its
+  existing MCP process cannot establish the rebuilt executable identity.
+- VS Code 1.151.0 listed HAWP as running. The HAWP agent was selectable
+  with manual permissions. Server status alone does not prove a chat call.
+- Direct stdio control with both generated configurations launched from
+  a nested directory. The local 0.0.26 binary SHA-256 was
+  `5340b45769a3113fd7accd17028f293cad5bf35fa3a4d6a35dde5c5e529f1757`.
+  Search, validation and local Mistral intake passed. The work ID retry
+  and explicit query each retrieved two chunks and returned a draft.
+- A moved disposable Git fixture with spaces exercised all seven tools
+  across the two launchers, including first and second work creation,
+  repeat note creation without duplication and 124-file validation.
+  Only the direct test harness issued writes in this fixture.
+- Go suite passed (75 packages with tests), including targeted provider
+  and Ollama checks. Go vet, govulncheck, npm ci, npm audit, website
+  type checking and production build passed. Cursor remains separate.
+
+### Live Copilot result
+
+On 2026-12-20 the HAWP agent in VS Code 1.151.0 completed the approved
+read-only test with manual, one-time confirmations for both tools.
+`hawp_search` returned `.hawp/kit/references/backlog-alignment.md`.
+`hawp_work_intake` took input “Review backlog alignment without edits”,
+returned `ready_for_work_new` and reported `retrieval.query` as
+“backlog alignment”. Total chat time including confirmations was 2m 48s.
+No test work item was created in this checkout. The running host's exact
+binary digest was not established. The direct launch tests above separately
+verify the rebuilt binary. All six standard targets cross-compiled and local
+checksum verification passed for them and the kit bundle.

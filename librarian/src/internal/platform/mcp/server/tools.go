@@ -22,6 +22,10 @@ func toolDefs() []map[string]any {
 						"type":        "string",
 						"description": "Verbatim user request to retrieve context for and shape",
 					},
+					"query": map[string]any{
+						"type":        "string",
+						"description": "Optional focused search terms or work ID. Use for long requests. Keeps input verbatim for shaping.",
+					},
 					"backend": map[string]any{
 						"type":        "string",
 						"description": "LLM backend: ollama (default) or onnx",

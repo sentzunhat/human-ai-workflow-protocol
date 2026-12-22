@@ -66,7 +66,7 @@ func preflightProviderConfigs(root string, names []string) error {
 		case "cursor":
 			path, entry = filepath.Join(root, ".cursor", "mcp.json"), cursorServerEntry(root)
 		case "github":
-			path, entry = filepath.Join(root, ".vscode", "mcp.json"), vscodeServerEntry(root)
+			path, entry = filepath.Join(root, ".vscode", "mcp.json"), vscodeServerEntry()
 		default:
 			continue
 		}

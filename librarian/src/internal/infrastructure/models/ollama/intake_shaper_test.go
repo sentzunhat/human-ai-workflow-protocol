@@ -84,6 +84,9 @@ func TestShape_ContextPresentIncludesBlock(t *testing.T) {
 	if !strings.Contains(capturedPrompt, "Supplied context:") {
 		t.Errorf("prompt should contain context block, got:\n%s", capturedPrompt)
 	}
+	if strings.LastIndex(capturedPrompt, "Do something.") <= strings.Index(capturedPrompt, "Background info here.") {
+		t.Error("the original user request must follow the retrieved background")
+	}
 	if !strings.Contains(capturedPrompt, "Background info here.") {
 		t.Errorf("prompt should contain the context text, got:\n%s", capturedPrompt)
 	}

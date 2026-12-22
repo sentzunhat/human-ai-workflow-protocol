@@ -18,12 +18,31 @@ func hawpBinaryPath(repoRoot string) string {
 	return filepath.Join(repoRoot, ".hawp", "bin", name)
 }
 
-// codexTOMLBlock returns the TOML snippet appended to .codex/config.toml for the
-// hawp server. Codex does not resolve relative command paths or cwd relative to
-// the project root for project-scoped configs, so both must be absolute.
+// Keep the previous generated launcher migratable without interpreting custom shell code.
+const previousCodexScript = `root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$PWD; cd "$root" || exit 1; exec ./.hawp/bin/hawp mcp --repo-root "$root" "$@"`
+
+// Resolve the closest HAWP workspace at launch without crossing the Git root.
+// Outside Git, use only the launch directory. Forward options positionally.
+const codexScript = `root=$(pwd -P) || exit 1
+top=$(git rev-parse --show-toplevel 2>/dev/null) || top=$root
+while [ ! -d "$root/.hawp" ] && [ "$root" != "$top" ]; do
+  parent=$(dirname "$root") || exit 1
+  [ "$parent" != "$root" ] || exit 1
+  root=$parent
+done
+if [ ! -f "$root/.hawp/work/BACKLOG.md" ] || [ ! -x "$root/.hawp/bin/hawp" ]; then
+  printf '%s\n' 'HAWP workspace is missing its backlog or executable; run setup from the intended project.' >&2
+  exit 1
+fi
+cd "$root" || exit 1
+exec ./.hawp/bin/hawp mcp --repo-root "$root" "$@"`
+
 func codexTOMLBlock(repoRoot string) string {
-	bin := hawpBinaryPath(repoRoot)
-	return fmt.Sprintf("\n[mcp_servers.hawp]\ncommand = %q\nargs = [\"mcp\", \"--repo-root\", %q]\ncwd = %q\nenabled = true\nstartup_timeout_sec = 30\ntool_timeout_sec = 60\nenabled_tools = [\"hawp_search\", \"hawp_usage\", \"hawp_work_intake\", \"hawp_work_new\", \"hawp_work_validate\", \"hawp_work_doc\", \"hawp_work_reshape\"]\n", bin, repoRoot, repoRoot)
+	launch := fmt.Sprintf("command = \"sh\"\nargs = [\"-c\", %q, \"hawp\"]\n", codexScript)
+	if runtime.GOOS == "windows" {
+		launch = fmt.Sprintf("command = %q\nargs = [\"mcp\", \"--repo-root\", %q]\ncwd = %q\n", hawpBinaryPath(repoRoot), repoRoot, repoRoot)
+	}
+	return "\n[mcp_servers.hawp]\n" + launch + "enabled = true\nstartup_timeout_sec = 30\ntool_timeout_sec = 60\nenabled_tools = [\"hawp_search\", \"hawp_usage\", \"hawp_work_intake\", \"hawp_work_new\", \"hawp_work_validate\", \"hawp_work_doc\", \"hawp_work_reshape\"]\n"
 }
 
 // claudeServerEntry returns the MCP server config block written for Claude
@@ -50,8 +69,13 @@ func cursorServerEntry(repoRoot string) map[string]any {
 // vscodeServerEntry uses the workspace MCP shape consumed by VS Code's
 // GitHub/Copilot integration. Keep this repo-local so init never writes to a
 // user's global VS Code profile.
-func vscodeServerEntry(repoRoot string) map[string]any {
-	return cursorServerEntry(repoRoot)
+func vscodeServerEntry() map[string]any {
+	const root = "${workspaceFolder}"
+	return map[string]any{
+		"type":    "stdio",
+		"command": filepath.ToSlash(hawpBinaryPath(root)),
+		"args":    []string{"mcp", "--repo-root", root},
+	}
 }
 
 // WriteProviderConfigs writes (or merges) the hawp MCP server entry into the
@@ -146,7 +170,7 @@ func writeProviderConfigs(repoRoot string, providers []string) error {
 			if err := os.MkdirAll(dir, 0o755); err != nil {
 				return wrapErr("github", err)
 			}
-			if err := writeServerJSON(filepath.Join(dir, "mcp.json"), vscodeServerEntry(repoRoot), "servers"); err != nil {
+			if err := writeServerJSON(filepath.Join(dir, "mcp.json"), vscodeServerEntry(), "servers"); err != nil {
 				return wrapErr("github", err)
 			}
 			agentPath := filepath.Join(repoRoot, ".github", "agents", "hawp.agent.md")

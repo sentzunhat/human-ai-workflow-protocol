@@ -12,9 +12,16 @@ Prefer MCP-only setup when HAWP is already installed:
 
 This creates a new config or updates an explicit HAWP table without replacing
 custom policies, environment settings, unrelated servers, or surrounding comments.
-Quoted table names and multiline values are supported. Existing disabled state,
-tool restrictions, and timeouts remain unchanged; missing defaults are added.
-Only command, repository-root arguments, and cwd are updated.
+Quoted table names and multiline values are supported. Existing disabled state
+and timeouts remain unchanged. Setup refreshes the HAWP tool list and launch
+settings. Review the tool list before enabling the server.
+
+On macOS and Linux, start Codex in the intended trusted HAWP workspace or
+one of its subfolders within the same Git checkout. The launcher uses the
+nearest `.hawp` directory without crossing the Git root. If that workspace
+is incomplete, it stops rather than using a parent installation. Outside
+Git, start at the workspace root. A moved checkout needs no path edits.
+Each HAWP workspace needs its own installed binary.
 
 Malformed/duplicate TOML, remote servers, inline or dotted-only HAWP tables,
 and comments embedded inside a launch value that must change are refused
@@ -36,12 +43,25 @@ preserving unrelated tables and existing HAWP policy settings:
 
 ```toml
 [mcp_servers.hawp]
-command = "<repo-root-abs>/.hawp/bin/hawp"
-args = ["mcp", "--repo-root", "<repo-root-abs>"]
+command = "sh"
+args = ["-c", '''root=$(pwd -P) || exit 1
+top=$(git rev-parse --show-toplevel 2>/dev/null) || top=$root
+while [ ! -d "$root/.hawp" ] && [ "$root" != "$top" ]; do
+  parent=$(dirname "$root") || exit 1
+  [ "$parent" != "$root" ] || exit 1
+  root=$parent
+done
+if [ ! -f "$root/.hawp/work/BACKLOG.md" ] || [ ! -x "$root/.hawp/bin/hawp" ]; then
+  printf '%s\n' 'HAWP workspace is missing its backlog or executable; run setup from the intended project.' >&2
+  exit 1
+fi
+cd "$root" || exit 1
+exec ./.hawp/bin/hawp mcp --repo-root "$root" "$@"''', "hawp"]
 enabled = true
 ```
 
-Use `hawp.exe` and correctly escaped paths on Windows. Avoid defining the
+On Windows, rerun setup after moving the checkout. It uses native absolute
+paths to `hawp.exe` without requiring a POSIX shell. Avoid defining the
 same server twice across project, user, or plugin configuration scopes.
 
 ## Verify

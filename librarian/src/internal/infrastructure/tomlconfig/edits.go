@@ -70,6 +70,9 @@ func locateEdits(data []byte, path []string, values map[string]string) ([]replac
 			if start >= end {
 				return nil, fmt.Errorf("invalid TOML value range")
 			}
+			if value == "" {
+				start = int(r.Offset)
+			}
 			edits = append(edits, replacement{start, end, value})
 			delete(values, keys[0])
 		}
@@ -81,7 +84,10 @@ func locateEdits(data []byte, path []string, values map[string]string) ([]replac
 		return nil, fmt.Errorf("inline or dotted HAWP table requires manual merge")
 	}
 	var keys []string
-	for key := range values {
+	for key, value := range values {
+		if value == "" {
+			return nil, fmt.Errorf("cannot remove implicit TOML field")
+		}
 		keys = append(keys, key)
 	}
 	sort.Strings(keys)

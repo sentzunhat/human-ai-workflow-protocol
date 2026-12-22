@@ -69,7 +69,7 @@ func setupTestRepo(t *testing.T) string {
 		t.Fatalf("InsertDocument: %v", err)
 	}
 
-	content := "line one\nline two backlog alignment policy\nline three\nline four\nline five"
+	content := "line one\nline two backlog alignment policy\nline three\nline four\nline five b152c56c"
 	err = db.InsertChunk(sqlite.Chunk{
 		DocumentID: docID,
 		ChunkIdx:   0,
@@ -325,7 +325,7 @@ func TestToolSearchNoResults(t *testing.T) {
 func TestToolWorkIntakeReturnsReadyStructuredJSON(t *testing.T) {
 	root := setupTestRepo(t)
 
-	response, err := runWorkIntake(context.Background(), root, "backlog alignment", 3, 2000, func() (appwork.RequestShaper, func(), error) {
+	response, err := runWorkIntake(context.Background(), root, "backlog alignment", "", 3, 2000, func() (appwork.RequestShaper, func(), error) {
 		return testRequestShaper{}, func() {}, nil
 	})
 	if err != nil {
@@ -351,7 +351,7 @@ func TestToolWorkIntakeReturnsReadyStructuredJSON(t *testing.T) {
 func TestToolWorkIntakeNoResultsNeedsUserInput(t *testing.T) {
 	root := setupTestRepo(t)
 
-	response, err := runWorkIntake(context.Background(), root, "xyzzy_no_match_at_all", 3, 2000, func() (appwork.RequestShaper, func(), error) {
+	response, err := runWorkIntake(context.Background(), root, "xyzzy_no_match_at_all", "", 3, 2000, func() (appwork.RequestShaper, func(), error) {
 		return testRequestShaper{}, func() {}, nil
 	})
 	if err != nil {
@@ -374,7 +374,7 @@ func TestToolWorkIntakeNoResultsNeedsUserInput(t *testing.T) {
 func TestToolWorkIntakeMissingIndexIsStructuredBlocker(t *testing.T) {
 	root := t.TempDir()
 
-	response, err := runWorkIntake(context.Background(), root, "anything", 3, 2000, func() (appwork.RequestShaper, func(), error) {
+	response, err := runWorkIntake(context.Background(), root, "anything", "", 3, 2000, func() (appwork.RequestShaper, func(), error) {
 		return testRequestShaper{}, func() {}, nil
 	})
 	if err != nil {
@@ -392,7 +392,7 @@ func TestToolWorkIntakeMissingIndexIsStructuredBlocker(t *testing.T) {
 func TestToolWorkIntakeShapeFailureIsStructuredBlocker(t *testing.T) {
 	root := setupTestRepo(t)
 
-	response, err := runWorkIntake(context.Background(), root, "backlog alignment", 3, 2000, func() (appwork.RequestShaper, func(), error) {
+	response, err := runWorkIntake(context.Background(), root, "backlog alignment", "", 3, 2000, func() (appwork.RequestShaper, func(), error) {
 		return failingRequestShaper{}, func() {}, nil
 	})
 	if err != nil {
@@ -540,5 +540,28 @@ func TestToolUsageReport(t *testing.T) {
 	}
 	if res.Content[0].Text == "" {
 		t.Error("expected non-empty report response")
+	}
+}
+
+func TestIntakeFocusedRetrievalKeepsOriginalInput(t *testing.T) {
+	root := setupTestRepo(t)
+	input := "Please investigate the provider setup in b152c56c without writing anything."
+	for _, tc := range []struct{ input, query, want string }{
+		{input, "", "b152c56c"},
+		{input + " In B152C56C, focus only on setup.", "", "b152c56c"},
+		{input, "backlog alignment", "backlog alignment"},
+	} {
+		r, err := runWorkIntake(context.Background(), root, tc.input, tc.query, 3, 2000, func() (appwork.RequestShaper, func(), error) {
+			return testRequestShaper{}, func() {}, nil
+		})
+		if err != nil || r.Draft == nil || r.Draft.Input != tc.input || r.Retrieval.Query != tc.want {
+			t.Fatalf("intake: %+v, %v", r, err)
+		}
+	}
+	for _, tc := range []struct{ input, query string }{{input, "absentquery"}, {input + " or 12345678", ""}, {input + " Compare B152C56C with 12345678.", ""}} {
+		r, err := runWorkIntake(context.Background(), root, tc.input, tc.query, 3, 2000, nil)
+		if err != nil || r.State != "needs_user_input" {
+			t.Fatalf("unexpected fallback: %+v, %v", r, err)
+		}
 	}
 }

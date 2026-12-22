@@ -6,6 +6,24 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.26] - 2026-12-20
+
+### Fixed
+
+- Codex MCP setup resolves the current Git checkout on macOS and Linux.
+  Reconfigure once to migrate absolute paths. Windows still needs setup after a move.
+- Creating the first work item now builds the Active Work table from the
+  shipped empty backlog while preserving history and line endings.
+- VS Code now resolves the MCP executable and root from the workspace folder.
+  The generated HAWP agent allows read, search, usage and intake.
+- MCP intake accepts focused search terms in `query` while retaining the
+  original request. An empty full-request search retries a single work ID.
+
+### Security
+
+- Updated the Go toolchain to 1.26.12 and refreshed affected Go modules.
+- Updated website build dependencies to Vite 8.4.4 and source-map-js 1.3.0.
+
 ## [0.0.25] - 2026-10-25
 
 Expanded MCP capabilities and provider setup, with safer full-corpus search

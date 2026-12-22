@@ -368,3 +368,29 @@ func TestManagedWritesReplaceHardLinks(t *testing.T) {
 		})
 	}
 }
+
+func TestVSCodeWorkspaceLaunch(t *testing.T) {
+	root := configureFixture(t)
+	if err := Configure(root, []string{"github"}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(root, ".vscode", "mcp.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(string(data), "${workspaceFolder}") != 2 || !strings.Contains(string(data), "${workspaceFolder}/.hawp/bin/hawp") {
+		t.Fatalf("expected workspace-relative executable and repository root: %s", data)
+	}
+}
+
+func TestCheckedInCopilotAgentMatchesGenerator(t *testing.T) {
+	// This source checkout is also a consumer. Drift blocks its configuration preflight.
+	path := filepath.Join("..", "..", "..", "..", "..", "..", ".github", "agents", "hawp.agent.md")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.ReplaceAll(string(data), "\r\n", "\n") != string(githubCopilotAgentContent()) {
+		t.Fatal("checked-in HAWP agent differs from generated Copilot defaults")
+	}
+}
