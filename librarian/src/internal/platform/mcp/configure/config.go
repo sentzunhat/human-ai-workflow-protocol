@@ -18,9 +18,24 @@ func hawpBinaryPath(repoRoot string) string {
 	return filepath.Join(repoRoot, ".hawp", "bin", name)
 }
 
-// Resolve the checkout at launch. User options are positional parameters,
-// never interpolated into shell code. Outside Git, start at the project root.
-const codexScript = `root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$PWD; cd "$root" || exit 1; exec ./.hawp/bin/hawp mcp --repo-root "$root" "$@"`
+// Keep the previous generated launcher migratable without interpreting custom shell code.
+const previousCodexScript = `root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$PWD; cd "$root" || exit 1; exec ./.hawp/bin/hawp mcp --repo-root "$root" "$@"`
+
+// Resolve the closest HAWP workspace at launch without crossing the Git root.
+// Outside Git, use only the launch directory. Forward options positionally.
+const codexScript = `root=$(pwd -P) || exit 1
+top=$(git rev-parse --show-toplevel 2>/dev/null) || top=$root
+while [ ! -d "$root/.hawp" ] && [ "$root" != "$top" ]; do
+  parent=$(dirname "$root") || exit 1
+  [ "$parent" != "$root" ] || exit 1
+  root=$parent
+done
+if [ ! -f "$root/.hawp/work/BACKLOG.md" ] || [ ! -x "$root/.hawp/bin/hawp" ]; then
+  printf '%s\n' 'HAWP workspace is missing its backlog or executable; run setup from the intended project.' >&2
+  exit 1
+fi
+cd "$root" || exit 1
+exec ./.hawp/bin/hawp mcp --repo-root "$root" "$@"`
 
 func codexTOMLBlock(repoRoot string) string {
 	launch := fmt.Sprintf("command = \"sh\"\nargs = [\"-c\", %q, \"hawp\"]\n", codexScript)

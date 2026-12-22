@@ -168,6 +168,18 @@ func toolWorkIntake(args json.RawMessage, repoRoot string) rpcResponse {
 
 var intakeWorkID = regexp.MustCompile(`(?i)\b[0-9a-f]{8}\b`)
 
+func singleIntakeWorkID(input string) string {
+	var id string
+	for _, match := range intakeWorkID.FindAllString(input, -1) {
+		match = strings.ToLower(match)
+		if id != "" && id != match {
+			return ""
+		}
+		id = match
+	}
+	return id
+}
+
 func runWorkIntake(ctx context.Context, repoRoot, input, query string, limit, maxTokens int, shaperFactory func() (appwork.RequestShaper, func(), error)) (WorkIntakeResponse, error) {
 	explicit := strings.TrimSpace(query) != ""
 	if !explicit {
@@ -177,8 +189,8 @@ func runWorkIntake(ctx context.Context, repoRoot, input, query string, limit, ma
 	// Lexical search requires every token in one chunk. Retry only a
 	// single unambiguous ID, never a loose match on unrelated words.
 	if err == nil && !explicit && contextBlock.ChunksUsed == 0 {
-		if ids := intakeWorkID.FindAllString(input, 2); len(ids) == 1 && ids[0] != input {
-			query = ids[0]
+		if id := singleIntakeWorkID(input); id != "" && !strings.EqualFold(id, input) {
+			query = id
 			contextBlock, err = searchContextResponse(query, limit, maxTokens, repoRoot)
 		}
 	}

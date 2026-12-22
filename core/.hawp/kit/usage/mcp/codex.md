@@ -16,10 +16,12 @@ Quoted table names and multiline values are supported. Existing disabled state
 and timeouts remain unchanged. Setup refreshes the HAWP tool list and launch
 settings. Review the tool list before enabling the server.
 
-On macOS and Linux, start Codex inside the trusted Git checkout. The launcher
-uses the current Git root, so a moved checkout needs no path edits. Outside
-Git, start at the project root. Setup removes the old HAWP working directory
-override. Each checkout needs its own installed binary.
+On macOS and Linux, start Codex in the intended trusted HAWP workspace or
+one of its subfolders within the same Git checkout. The launcher uses the
+nearest `.hawp` directory without crossing the Git root. If that workspace
+is incomplete, it stops rather than using a parent installation. Outside
+Git, start at the workspace root. A moved checkout needs no path edits.
+Each HAWP workspace needs its own installed binary.
 
 Malformed/duplicate TOML, remote servers, inline or dotted-only HAWP tables,
 and comments embedded inside a launch value that must change are refused
@@ -42,7 +44,19 @@ preserving unrelated tables and existing HAWP policy settings:
 ```toml
 [mcp_servers.hawp]
 command = "sh"
-args = ["-c", 'root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$PWD; cd "$root" || exit 1; exec ./.hawp/bin/hawp mcp --repo-root "$root" "$@"', "hawp"]
+args = ["-c", '''root=$(pwd -P) || exit 1
+top=$(git rev-parse --show-toplevel 2>/dev/null) || top=$root
+while [ ! -d "$root/.hawp" ] && [ "$root" != "$top" ]; do
+  parent=$(dirname "$root") || exit 1
+  [ "$parent" != "$root" ] || exit 1
+  root=$parent
+done
+if [ ! -f "$root/.hawp/work/BACKLOG.md" ] || [ ! -x "$root/.hawp/bin/hawp" ]; then
+  printf '%s\n' 'HAWP workspace is missing its backlog or executable; run setup from the intended project.' >&2
+  exit 1
+fi
+cd "$root" || exit 1
+exec ./.hawp/bin/hawp mcp --repo-root "$root" "$@"''', "hawp"]
 enabled = true
 ```
 

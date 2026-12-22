@@ -58,7 +58,7 @@ func mergeCodexTOML(data []byte, root string) ([]byte, error) {
 	if a, ok := raw.([]any); ok && len(a) >= 2 && a[0] == "-c" {
 		if len(a) == 2 && a[1] == `root=$(git rev-parse --show-toplevel) || exit 1; cd "$root" || exit 1; exec ./.hawp/bin/hawp mcp --repo-root "$root"` {
 			raw = nil
-		} else if len(a) >= 3 && a[1] == codexScript && a[2] == "hawp" {
+		} else if len(a) >= 3 && (a[1] == codexScript || a[1] == previousCodexScript) && a[2] == "hawp" {
 			raw = append([]any{"mcp"}, a[3:]...)
 		}
 	}

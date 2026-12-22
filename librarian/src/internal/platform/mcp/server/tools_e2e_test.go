@@ -546,15 +546,19 @@ func TestToolUsageReport(t *testing.T) {
 func TestIntakeFocusedRetrievalKeepsOriginalInput(t *testing.T) {
 	root := setupTestRepo(t)
 	input := "Please investigate the provider setup in b152c56c without writing anything."
-	for _, tc := range []struct{ query, want string }{{"", "b152c56c"}, {"backlog alignment", "backlog alignment"}} {
-		r, err := runWorkIntake(context.Background(), root, input, tc.query, 3, 2000, func() (appwork.RequestShaper, func(), error) {
+	for _, tc := range []struct{ input, query, want string }{
+		{input, "", "b152c56c"},
+		{input + " In B152C56C, focus only on setup.", "", "b152c56c"},
+		{input, "backlog alignment", "backlog alignment"},
+	} {
+		r, err := runWorkIntake(context.Background(), root, tc.input, tc.query, 3, 2000, func() (appwork.RequestShaper, func(), error) {
 			return testRequestShaper{}, func() {}, nil
 		})
-		if err != nil || r.Draft == nil || r.Draft.Input != input || r.Retrieval.Query != tc.want {
+		if err != nil || r.Draft == nil || r.Draft.Input != tc.input || r.Retrieval.Query != tc.want {
 			t.Fatalf("intake: %+v, %v", r, err)
 		}
 	}
-	for _, tc := range []struct{ input, query string }{{input, "absentquery"}, {input + " or 12345678", ""}} {
+	for _, tc := range []struct{ input, query string }{{input, "absentquery"}, {input + " or 12345678", ""}, {input + " Compare B152C56C with 12345678.", ""}} {
 		r, err := runWorkIntake(context.Background(), root, tc.input, tc.query, 3, 2000, nil)
 		if err != nil || r.State != "needs_user_input" {
 			t.Fatalf("unexpected fallback: %+v, %v", r, err)
