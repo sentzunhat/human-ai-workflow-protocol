@@ -52,5 +52,7 @@ A running server alone does not establish successful tool calls.
 
 VS Code uses `servers`, unlike Claude's `mcpServers`. Its Agent Host does
 not read `.vscode/mcp.json` directly; VS Code forwards supported configurations.
-See the [official configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
-A live Copilot connection was not tested in this documentation pass.
+See the [official configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
+and [custom-agent tool configuration](https://code.visualstudio.com/docs/agent-customization/custom-agents).
+This guide describes setup; see [connection verification](verification.md)
+for current client test evidence.

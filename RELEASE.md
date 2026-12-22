@@ -30,8 +30,7 @@ and install output; no binary is committed to the source repository. For a
 source checkout, `make install VERSION=<version>` builds the host executable at
 `.hawp/bin/hawp`. The generated install and update scripts select the host
 platform's executable from the latest published GitHub release and verify it
-against `checksums.txt` before replacing the local executable. Until `0.0.24`
-is published, those scripts install the latest published version instead.
+against `checksums.txt` before replacing the local executable. A local build does not publish or install a release for anyone else.
 
 ## Publish
 

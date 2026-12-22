@@ -96,7 +96,8 @@ Provider setup and reusable worker instructions:
 ### Learning & Examples
 
 - **Authoring guidance**: [references/authoring-patterns.md](references/authoring-patterns.md) — guidance for recurring task types
-- **Real examples**: [examples/](examples/) — seven concrete filled-in HAWP shapes
+- **First handoff**: [World clock](examples/world-clock-handoff.md) — copy a five-field task and resume from observed evidence. No installation needed.
+- **More examples**: [examples/](examples/) — filled-in HAWP shapes
 - **Core spec**: [references/spec.md](references/spec.md) — v0.1 semantics, pipeline, and non-goals
 
 ### Workflow Guides (Recommended Order)

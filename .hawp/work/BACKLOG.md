@@ -25,7 +25,9 @@ Active coordination index for open work. Closed history is archived under `.hawp
 Release alignment (2026-10-25): HAWP release plan is being split into small
 lanes and synchronized to the existing What to Ship HAWP project in the
 owner's Chrome session. The app saves to this device; this is a planning sync,
-not a release lock, version change, merge, or publication.
+not a release lock, version change, merge, or publication. The 0.0.27
+documentation and kit-packaging patch does not deliver the historical
+Ollama/ONNX roadmap item below; that work remains separate.
 
 - **`v0.0.25 — MCP capabilities and provider setup`**: keep capability catalog
   and client verification in `2eea565c`; retain setup and allowlist checks in
@@ -92,7 +94,6 @@ above supersede its old recommendation for current sequencing.
 | `a72dd98f` | improvement | Evaluate HAWP for non-coding everyday work | plan-ready | maintainer | [plan](active/a72dd98f/plan.md) | 2026-11-25 |
 | `4828a615` | decision | Evaluate a clean recording VM for HAWP and Zacatl | inbox | unassigned | [plan](active/4828a615/plan.md) | 2026-12-09 |
 | `cd06f0dd` | bug | Fix nested Codex workspace launch and repeated intake IDs | in-progress | Codex | [plan](active/cd06f0dd/plan.md) | 2026-12-22 |
-| `a2b95b34` | improvement | Teach Markdown-first HAWP with a verifiable world clock handoff | plan-ready | unassigned | [plan](active/a2b95b34/plan.md) | 2026-12-22 |
 
 ## Blocked / Parked
 
@@ -117,6 +118,7 @@ Limited to the last 5–10 items.
 
 | ID                            | Type        | Title                                                                   | Closed     | Detail                                                        |
 | ----------------------------- | ----------- | ----------------------------------------------------------------------- | ---------- | ------------------------------------------------------------- |
+| `a2b95b34` | improvement | Teach Markdown-first HAWP with a verifiable world clock handoff | 2026-12-22 | [plan](closed/2026/12/22/a2b95b34/plan.md) |
 | `1763fe5e` | release | Prepare HAWP 0.0.26 and verify dependency and historical findings | 2026-12-20 | [plan](closed/2026/12/20/1763fe5e/plan.md) |
 | `2d55aa81` | bug | Portable Codex MCP configuration | 2026-12-20 | [plan](closed/2026/12/20/2d55aa81/plan.md) |
 | `d0b1cadc` | bug | Create first work item from empty backlog | 2026-12-20 | [plan](closed/2026/12/20/d0b1cadc/plan.md) |
@@ -126,7 +128,6 @@ Limited to the last 5–10 items.
 | `348526a0` | fix | Make v0.0.24 release tagging retry-safe | 2026-10-01 | [plan](closed/2026/10/01/348526a0/plan.md) |
 | `d605db54` | release | Prepare v0.0.24 release without a tracked binary | 2026-09-30 | [plan](closed/2026/09/30/d605db54/plan.md) |
 | `a91cfdbe` | improvement | Restore coordination and harness guidance to the canonical kit | 2026-09-30 | [plan](closed/2026/09/30/a91cfdbe-5a15-4475-b588-ea82d3bec588/plan.md) |
-| `c9e2225a` | bug | Close root ancestry gaps across MCP and filesystem guards | 2026-09-29 | [plan](closed/2026/09/29/c9e2225a/plan.md) |
 ---
 
 ## Archive
@@ -135,6 +136,12 @@ Limited to the last 5–10 items.
 - Status reports: `status/`
 - Evidence: `evidence/`
 - Decisions: `decisions/`
+
+### Archived Recently-Closed (compacted 2026-12-22)
+
+| ID | Type | Title | Closed | Detail |
+| --- | --- | --- | --- | --- |
+| `c9e2225a` | bug | Close root ancestry gaps across MCP and filesystem guards | 2026-09-29 | [plan](closed/2026/09/29/c9e2225a/plan.md) |
 
 ### Archived Recently-Closed (compacted 2026-12-20)
 

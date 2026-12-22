@@ -269,16 +269,7 @@ jobs:
           path: dist/
 
       - name: Package kit + provider overlay bundle
-        run: |
-          set -e
-          stage=$(mktemp -d)
-          mkdir -p "$stage/kit" "$stage/providers"
-          cp -r .hawp/kit/. "$stage/kit/"
-          cp core/providers/manifest.yaml "$stage/providers/"
-          for provider in .claude .codex .cursor .continue .github; do
-            cp -r "core/providers/$provider" "$stage/providers/$provider"
-          done
-          tar -C "$stage" -czf dist/hawp-kit-bundle.tar.gz kit providers
+        run: bash scripts/package-kit.sh dist/hawp-kit-bundle.tar.gz
 
       - name: Generate checksums.txt
         run: |
