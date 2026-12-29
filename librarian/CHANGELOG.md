@@ -6,6 +6,15 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.28] - 2026-12-28
+
+- Clarify language-appropriate unit, integration, and browser end-to-end
+  testing guidance; Vitest and Playwright are examples, not universal requirements.
+- Preserve existing public GitHub noreply attribution in publication reviews,
+  without treating arbitrary personal information as safe to release.
+- Clarify manual release selection, checksum verification and the distinction
+  between verifying a downloaded binary and verifying an actual update.
+
 ## [0.0.27] - 2026-12-22
 
 - Start HAWP in Markdown without installing the CLI. A world-clock example

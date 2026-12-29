@@ -48,4 +48,12 @@ When a file is not clearly public-safe, classify it as one of:
 
 Public repo owner names, package names, install URLs, and license references may remain when they are necessary for installation or attribution. They should not be treated as private leakage by default.
 
+Preserve an already-public GitHub username in an existing GitHub noreply commit
+identity such as `<numeric-id>+<username>@users.noreply.github.com` when
+reviewing public attribution. Do not treat that pattern as a private personal
+email address solely because it contains a username. This is not permission
+to expose an arbitrary email address, other identity details, or unrelated
+personal data, and it does not authorize rewriting commit history. Use generic
+examples and apply the publication review separately to each other field.
+
 If the repository is forked or mirrored internally, install and update snippets should explain how to replace the upstream `OWNER`, `REPO`, and `REF` values with the appropriate fork or mirror coordinates.

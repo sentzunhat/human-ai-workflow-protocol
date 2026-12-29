@@ -17,16 +17,37 @@ Test framework setup, file organization, naming conventions, and patterns for al
 
 ## Framework Choice
 
-**Vitest** — chosen for all projects because:
+**Vitest** is a useful TypeScript unit-test choice when compatible with the project because:
 
 - Fast execution with native ESM support.
 - Jest-compatible API (familiar, low migration cost).
 - Excellent TypeScript support out of the box.
 - First-class Vite integration for frontend projects.
 
+Choose the runner that matches the language, environment, and test boundary.
+For Go, the native `go test` tooling is one example. Do not introduce Vitest
+into a non-TypeScript project merely to follow this guide.
+
+### Unit, integration, and browser E2E
+
+- Unit tests exercise isolated logic and contracts with minimal dependencies.
+- Integration tests exercise cooperating components and their real boundaries
+  where appropriate.
+- Browser end-to-end (E2E) tests exercise a user-facing flow through a real
+  browser and the intended app entry point. Playwright is one suitable option;
+  it complements rather than replaces unit tests.
+
+Preserve a repository's existing layout and runner commands when they are
+working. Use clearly named suites, keep browser fixtures synthetic and isolated
+from production accounts/data, and state which entry point and test suite
+actually ran. A unit pass or a screenshot alone is not browser E2E proof.
+
 ---
 
 ## Setup
+
+These examples are for a compatible TypeScript unit-test setup, not universal
+commands. Use the project’s declared scripts and supported browser E2E runner.
 
 ### Vite / Vitest Config
 
@@ -71,7 +92,7 @@ export default defineConfig({
 
 ## File Organization
 
-Test folders **must mirror** `src/` structure for easy navigation:
+For unit tests, mirror the relevant `src/` structure when it helps navigation:
 
 ```
 src/
@@ -97,7 +118,11 @@ test/
     └── <module>/            # Mirrors src/ subdirectories
 ```
 
-Integration tests (if used) live under `test/integration/` and follow the same mirroring rule.
+Integration tests (if used) may live under `test/integration/` and follow the
+same mirroring rule where appropriate. Browser E2E tests may live alongside
+unit tests in a dedicated `test/e2e/` directory or the project's established
+frontend test hierarchy. Organize E2E by user flow rather than forcing a
+one-to-one source-module mirror.
 
 ---
 
@@ -311,6 +336,10 @@ it("should return all greetings sorted by creation date", async () => {
 ```
 
 ### Should NOT Test
+
+The exclusions below describe testing internal mechanics rather than skipping
+observable end-user behavior. Browser E2E can appropriately verify actual
+routes, navigation, forms, error states, and other critical user flows.
 
 - **Framework internals**: Fastify/Express routing, middleware mechanics.
 - **Auto-generated code**: DI container wiring, ORM-generated schemas.
