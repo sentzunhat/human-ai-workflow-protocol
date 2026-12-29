@@ -54,7 +54,7 @@ func RunLatest() error {
 	if err != nil {
 		return err
 	}
-	applied, err := appupdate.Apply(download.NewHTTPFetcher(), client, domainupdate.Repo, execPath)
+	applied, err := appupdate.ApplyRelease(download.NewHTTPFetcher(), status.Release, execPath)
 	if err != nil {
 		return err
 	}
@@ -69,7 +69,9 @@ func RunSync(args []string, cwd string) error {
 	}
 	providers := parsed.providers
 	client := githubrelease.NewClient()
-	return doKitSync(client, providers, cwd)
+	return doKitSync(cwd, func(root string) (appkitsync.Result, error) {
+		return appkitsync.Sync(download.NewHTTPFetcher(), client, domainupdate.Repo, root, providers)
+	})
 }
 
 func RunFull(args []string, cwd string) error {
@@ -99,12 +101,14 @@ func RunFull(args []string, cwd string) error {
 	if err != nil {
 		return err
 	}
-	applied, err := appupdate.Apply(download.NewHTTPFetcher(), client, domainupdate.Repo, execPath)
+	applied, err := appupdate.ApplyRelease(download.NewHTTPFetcher(), status.Release, execPath)
 	if err != nil {
 		return err
 	}
 	fmt.Printf("Updated binary to %s.\n", applied)
-	return doKitSync(client, providers, cwd)
+	return doKitSync(cwd, func(root string) (appkitsync.Result, error) {
+		return appkitsync.SyncRelease(download.NewHTTPFetcher(), status.Release, root, providers)
+	})
 }
 
 func RunAutoConfig(enabled bool) error {
@@ -145,12 +149,12 @@ func parseUpdateSyncArgs(args []string) (updateSyncArgs, error) {
 	return opts, nil
 }
 
-func doKitSync(client githubrelease.Client, providers []string, cwd string) error {
+func doKitSync(cwd string, syncKit func(root string) (appkitsync.Result, error)) error {
 	root, err := repo.FindBacklogRepoRoot(cwd)
 	if err != nil {
 		return nil // not in a HAWP repo; skip gracefully
 	}
-	result, err := appkitsync.Sync(download.NewHTTPFetcher(), client, domainupdate.Repo, root, providers)
+	result, err := syncKit(root)
 	if err != nil {
 		return err
 	}

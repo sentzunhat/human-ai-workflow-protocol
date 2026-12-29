@@ -6,6 +6,13 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.36] - 2026-12-29
+
+- Use the release metadata already checked by the updater for both binary
+  and kit assets, preventing newer releases from changing the selection
+  mid-update. Preserve standalone commands and checksum verification.
+  Partial-update recovery remains a separate follow-up.
+
 ## [0.0.35] - 2026-12-29
 
 - Make RAG and reshaper application-orchestration tests deterministic with

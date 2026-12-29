@@ -20,6 +20,8 @@ type Status struct {
 	UpdateAvailable bool
 	AssetName       string
 	NoReleases      bool
+	// Release is the exact release and asset metadata selected during Check.
+	Release githubrelease.Release
 }
 
 // Check compares the running version against the latest published release
@@ -44,6 +46,7 @@ func Check(client githubrelease.Client, repo, currentVersion string) (Status, er
 		Latest:          domainupdate.CleanVersion(release.TagName),
 		UpdateAvailable: domainupdate.IsNewer(currentVersion, release.TagName),
 		AssetName:       assetName,
+		Release:         release,
 	}, nil
 }
 
@@ -52,16 +55,23 @@ func Check(client githubrelease.Client, repo, currentVersion string) (Status, er
 // version, or an error — the running binary is left untouched on any
 // failure (verified download, then atomic same-directory rename).
 func Apply(fetcher download.Fetcher, client githubrelease.Client, repo, execPath string) (string, error) {
-	assetName, err := domainupdate.AssetName()
-	if err != nil {
+	if _, err := domainupdate.AssetName(); err != nil {
 		return "", err
 	}
-
 	release, err := client.Latest(repo)
 	if err != nil {
 		return "", err
 	}
+	return ApplyRelease(fetcher, release, execPath)
+}
 
+// ApplyRelease installs the platform asset from the release already selected
+// by the caller. It never refreshes release metadata during the operation.
+func ApplyRelease(fetcher download.Fetcher, release githubrelease.Release, execPath string) (string, error) {
+	assetName, err := domainupdate.AssetName()
+	if err != nil {
+		return "", err
+	}
 	asset, ok := release.AssetNamed(assetName)
 	if !ok {
 		return "", fmt.Errorf("release %s has no asset named %q", release.TagName, assetName)
