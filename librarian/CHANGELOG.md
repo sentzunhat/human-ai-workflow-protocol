@@ -6,6 +6,14 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.31] - 2026-12-29
+
+- Report the numeric release API failure status and allowlisted, validated
+  numeric rate-limit or retry metadata without including response bodies,
+  arbitrary reason phrases or request credentials. A 403 alone does not
+  prove rate limiting. Release selection, authentication, retry and update
+  behavior are unchanged.
+
 ## [0.0.30] - 2026-12-28
 
 - Add a deterministic MCP wire-level regression test for initialization,

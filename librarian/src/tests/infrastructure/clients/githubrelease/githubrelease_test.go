@@ -1,8 +1,10 @@
 package githubrelease_test
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	infrarelease "github.com/sentzunhat/hawp/librarian/src/internal/infrastructure/clients/githubrelease"
@@ -103,7 +105,93 @@ func TestLatestUnexpectedStatus(t *testing.T) {
 	client, closeServer := serverReturning(t, http.StatusInternalServerError, `{}`)
 	defer closeServer()
 
-	if _, err := client.Latest("owner/repo"); err == nil {
-		t.Fatal("expected error for 500 response")
+	if _, err := client.Latest("owner/repo"); err == nil || err.Error() != "github releases API: unexpected status 500" {
+		t.Fatalf("unexpected error for 500 response: %v", err)
+	}
+}
+
+// mockTransport supplies an entirely offline response, including potentially
+// hostile strings that a real HTTP parser might itself reject.
+type mockTransport func(*http.Request) (*http.Response, error)
+
+func (f mockTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	return f(r)
+}
+
+func TestLatestFailureDiagnostics(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		code    int
+		headers http.Header
+		want    string
+	}{
+		{
+			name: "generic forbidden",
+			code: http.StatusForbidden,
+			want: "github releases API: unexpected status 403",
+		},
+		{
+			name:    "forbidden with numeric metadata",
+			code:    http.StatusForbidden,
+			headers: http.Header{"X-Ratelimit-Remaining": {"0"}, "X-Ratelimit-Reset": {"1798500000"}, "Retry-After": {"60"}},
+			want:    "github releases API: unexpected status 403; x-ratelimit-remaining=0; x-ratelimit-reset=1798500000; retry-after=60",
+		},
+		{
+			name:    "too many requests",
+			code:    http.StatusTooManyRequests,
+			headers: http.Header{"Retry-After": {"0005"}},
+			want:    "github releases API: unexpected status 429; retry-after=5",
+		},
+		{
+			name: "hostile arbitrary and overflowing values",
+			code: http.StatusForbidden,
+			headers: http.Header{
+				"X-Ratelimit-Remaining": {"0\nsecret"},
+				"X-Ratelimit-Reset":     {"9223372036854775808"},
+				"Retry-After":           {"https://secret.test/token"},
+				"Authorization":         {"Bearer secret"},
+			},
+			want: "github releases API: unexpected status 403",
+		},
+		{
+			name:    "ambiguous duplicate signed and HTTP date values",
+			code:    http.StatusForbidden,
+			headers: http.Header{"X-Ratelimit-Remaining": {"0", "1"}, "X-Ratelimit-Reset": {"-1"}, "Retry-After": {"Wed, 21 Oct 2015 07:28:00 GMT"}},
+			want:    "github releases API: unexpected status 403",
+		},
+		{
+			name:    "mixed valid and invalid metadata",
+			code:    http.StatusForbidden,
+			headers: http.Header{"X-Ratelimit-Remaining": {"٣"}, "X-Ratelimit-Reset": {"17"}, "Retry-After": {" "}},
+			want:    "github releases API: unexpected status 403; x-ratelimit-reset=17",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := 0
+			client := infrarelease.Client{
+				BaseURL: "https://example.test",
+				HTTP: &http.Client{Transport: mockTransport(func(r *http.Request) (*http.Response, error) {
+					calls++
+					if r.Method != http.MethodGet || r.URL.Path != "/repos/owner/repo/releases" || r.URL.RawQuery != "per_page=1" {
+						t.Errorf("unexpected request: %s %s", r.Method, r.URL)
+					}
+					if r.Header.Get("Accept") != "application/vnd.github+json" || r.Header.Get("Authorization") != "" {
+						t.Error("request header contract changed")
+					}
+					return &http.Response{
+						StatusCode: tc.code,
+						Status:     "arbitrary secret reason phrase",
+						Header:     tc.headers,
+						Body:       io.NopCloser(strings.NewReader("private response body")),
+					}, nil
+				})},
+			}
+			if _, err := client.Latest("owner/repo"); err == nil || err.Error() != tc.want {
+				t.Fatalf("error = %v; want %q", err, tc.want)
+			}
+			if calls != 1 {
+				t.Fatalf("requests = %d; want exactly one", calls)
+			}
+		})
 	}
 }

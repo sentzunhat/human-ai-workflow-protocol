@@ -7,9 +7,11 @@ package githubrelease
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -100,7 +102,7 @@ func (c Client) Latest(repo string) (Release, error) {
 		return Release{}, ErrNoReleases
 	}
 	if resp.StatusCode != http.StatusOK {
-		return Release{}, fmt.Errorf("github releases API: unexpected status %s", resp.Status)
+		return Release{}, unexpectedStatus(resp)
 	}
 
 	body, err := io.ReadAll(resp.Body)
@@ -115,6 +117,31 @@ func (c Client) Latest(repo string) (Release, error) {
 		return Release{}, ErrNoReleases
 	}
 	return releases[0], nil
+}
+
+// unexpectedStatus reports the numeric status and only allowlisted numeric
+// metadata. A 403 alone does not establish that GitHub rate-limited the request.
+// Never include an arbitrary reason phrase, response body, URL or header value.
+func unexpectedStatus(resp *http.Response) error {
+	message := fmt.Sprintf("github releases API: unexpected status %d", resp.StatusCode)
+	for _, name := range []string{"X-RateLimit-Remaining", "X-RateLimit-Reset", "Retry-After"} {
+		values := resp.Header.Values(name)
+		if len(values) != 1 {
+			continue
+		}
+		value := values[0]
+		// Reject duplicate, empty, signed, oversized, non-ASCII and nonnumeric
+		// values. Retry-After HTTP dates are deliberately omitted.
+		if len(value) == 0 || len(value) > 19 || strings.IndexFunc(value, func(r rune) bool {
+			return r < '0' || r > '9'
+		}) != -1 {
+			continue
+		}
+		if number, err := strconv.ParseUint(value, 10, 63); err == nil {
+			message += fmt.Sprintf("; %s=%d", strings.ToLower(name), number)
+		}
+	}
+	return errors.New(message)
 }
 
 // ErrNoReleases means the repo has not published any releases yet.
