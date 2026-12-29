@@ -94,6 +94,27 @@ visibility, while a successful tool call proves more of the actual connection.
 Keep each client's result separate. See the [setup guides](README.md) for
 Codex, Claude Code, and VS Code Copilot commands and official references.
 
+## Capability evidence
+
+Keep three observations separate: the server declares a capability, a direct
+protocol request succeeds, and the connected client actually selects and
+invokes it. A direct stdio control (including the server's wire round-trip
+test) is not a client pass. For a disposable fixture, record the binary version
+and digest, effective repository and client version, approval outcome, and
+returned result for each tested operation.
+
+| Capability | Direct control | Connected-client check |
+| --- | --- | --- |
+| Tools | List and call a deterministic read-only tool without shell fallback | Record the tool selected, interactive approval, and actual returned result. |
+| Resources | List and read a fixed repository resource URI; compare the content to the fixture | Record list and read independently, or mark the operation unavailable or unverified. |
+| Prompts | List and fetch the intake prompt with synthetic arguments; verify no work is created | Record whether the client lists and fetches the prompt, not whether it merely receives similar instructions. |
+
+Keep missing, denied, timed-out and errored operations distinct. Do not run
+write tools or enable persistent permissions to fill a read-only evidence gap.
+Do not count resource and prompt calls as tool-call usage, or a server listing
+as a client preference signal. Model/backend tests and paired preference
+studies are separate from this deterministic connection control.
+
 ## Read-only search test
 
 After `hawp_work_validate` succeeds, use this exact provider-conversation test:

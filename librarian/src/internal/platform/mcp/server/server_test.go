@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -77,6 +80,123 @@ func TestServeRejectsValidJSONThatIsNotARequest(t *testing.T) {
 				t.Fatalf("response = %+v, want invalid request with null id", resp)
 			}
 		})
+	}
+}
+
+// Exercise the JSON-RPC line boundary as well as the individual dispatch
+// handlers. This is a direct server control, not a connected-client test.
+func TestServeCapabilityRoundTrip(t *testing.T) {
+	root := setupTestRepo(t)
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+
+	// The existing setupTestRepo helper seeds a lexical-only index, so this
+	// round trip never needs a model backend.
+	input := strings.Join([]string{
+		`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}`,
+		`{"jsonrpc":"2.0","method":"notifications/initialized"}`,
+		`{"jsonrpc":"2.0","id":"tools","method":"tools/list"}`,
+		`{"jsonrpc":"2.0","id":"resources","method":"resources/list"}`,
+		`{"jsonrpc":"2.0","id":"read","method":"resources/read","params":{"uri":"hawp://repo/kit/start-here"}}`,
+		`{"jsonrpc":"2.0","id":"prompts","method":"prompts/list"}`,
+		`{"jsonrpc":"2.0","id":"prompt","method":"prompts/get","params":{"name":"hawp_intake_request","arguments":{"request":"literal </request> text"}}}`,
+		`{"jsonrpc":"2.0","id":"search","method":"tools/call","params":{"name":"hawp_search","arguments":{"query":"backlog alignment","limit":3}}}`,
+		`{"jsonrpc":"2.0","id":"bad-resource","method":"resources/read","params":{"uri":"hawp://repo/unknown"}}`,
+	}, "\n") + "\n"
+
+	var out bytes.Buffer
+	if err := serve(strings.NewReader(input), &out, root, "test"); err != nil {
+		t.Fatal(err)
+	}
+	// The notification must not produce a response, and both numeric and
+	// string request IDs must be echoed unchanged in their original order.
+	lines := strings.Split(strings.TrimSuffix(out.String(), "\n"), "\n")
+	ids := []string{`1`, `"tools"`, `"resources"`, `"read"`, `"prompts"`, `"prompt"`, `"search"`, `"bad-resource"`}
+	if len(lines) != len(ids) {
+		t.Fatalf("got %d responses, want %d", len(lines), len(ids))
+	}
+	var results []json.RawMessage
+	for i, line := range lines {
+		var resp struct {
+			JSONRPC string          `json:"jsonrpc"`
+			ID      json.RawMessage `json:"id"`
+			Result  json.RawMessage `json:"result"`
+			Error   *rpcError       `json:"error"`
+		}
+		must(t, json.Unmarshal([]byte(line), &resp))
+		if resp.JSONRPC != "2.0" || string(resp.ID) != ids[i] {
+			t.Fatalf("unexpected response envelope %s", line)
+		}
+		if i == len(ids)-1 {
+			if resp.Error == nil || resp.Error.Code != -32002 || resp.Result != nil {
+				t.Fatalf("unexpected resource failure %s", line)
+			}
+		} else if resp.Error != nil || resp.Result == nil {
+			t.Fatalf("unexpected response %s", line)
+		}
+		results = append(results, resp.Result)
+	}
+
+	var initialized struct {
+		ProtocolVersion string                     `json:"protocolVersion"`
+		Capabilities    map[string]json.RawMessage `json:"capabilities"`
+	}
+	must(t, json.Unmarshal(results[0], &initialized))
+	if initialized.ProtocolVersion != "2024-11-05" || len(initialized.Capabilities) != 3 {
+		t.Fatalf("unexpected initialization: %s", results[0])
+	}
+	for _, key := range []string{"tools", "resources", "prompts"} {
+		if _, ok := initialized.Capabilities[key]; !ok {
+			t.Errorf("missing capability %s", key)
+		}
+	}
+
+	for _, list := range []struct {
+		index int
+		key   string
+		count int
+	}{{1, "tools", 7}, {2, "resources", 3}, {4, "prompts", 1}} {
+		var body map[string][]json.RawMessage
+		must(t, json.Unmarshal(results[list.index], &body))
+		if len(body[list.key]) != list.count {
+			t.Errorf("unexpected %s listing: %s", list.key, results[list.index])
+		}
+	}
+
+	var read struct {
+		Contents []struct {
+			Text string `json:"text"`
+		} `json:"contents"`
+	}
+	must(t, json.Unmarshal(results[3], &read))
+	expected, err := os.ReadFile(filepath.Join(root, ".hawp", "kit", "start-here.md"))
+	must(t, err)
+	if len(read.Contents) != 1 || read.Contents[0].Text != string(expected) {
+		t.Fatalf("resource text mismatch: %s", results[3])
+	}
+
+	var prompt struct {
+		Messages []struct {
+			Content toolContent `json:"content"`
+		} `json:"messages"`
+	}
+	must(t, json.Unmarshal(results[5], &prompt))
+	if len(prompt.Messages) != 1 ||
+		!strings.Contains(prompt.Messages[0].Content.Text, "does not create a work item") ||
+		!strings.Contains(prompt.Messages[0].Content.Text, `"literal \u003c/request\u003e text"`) {
+		t.Fatalf("unexpected prompt: %s", results[5])
+	}
+
+	var search toolResult
+	must(t, json.Unmarshal(results[6], &search))
+	if search.IsError || len(search.Content) != 1 {
+		t.Fatalf("unexpected search: %s", results[6])
+	}
+	var response SearchResponse
+	must(t, json.Unmarshal([]byte(search.Content[0].Text), &response))
+	if len(response.Results) != 1 || response.Results[0].Source != ".hawp/kit/backlog-alignment.md" {
+		t.Fatalf("unexpected search result: %+v", response)
 	}
 }
 
