@@ -240,12 +240,19 @@ Current search benchmarks against the kit include:
 | Semantic (vector-only) | 479 ms | 9 / 10 |
 
 Context shaping removes near-duplicate retrieval results before they reach the
-model. In the 10-query benchmark, shaping saved **23% of total tokens** overall
-(weighted by raw token count; the unweighted mean of per-query savings was
-**19%**). The densest query saved **40%**. See the [full context-shaping
+model. In the 10-query benchmark, shaping reduced **estimated retrieved-context
+tokens by 23%** overall (weighted by raw token count; the unweighted mean of
+per-query reductions was **19%**). The densest query was reduced by **40%**.
+See the [full context-shaping
 results](benchmark/runs/2026-09-11-search-token-savings.md). In the downstream
-Ollama run, the weighted reduction was **95% across 9 completed queries**; one
-of 10 queries did not complete ([results](benchmark/runs/2026-09-12-downstream-token-savings-ollama.md)).
+Ollama run, the estimated payload reduction was **95% across 9 completed
+queries**; one of 10 queries did not complete
+([results](benchmark/runs/2026-09-12-downstream-token-savings-ollama.md)).
+These are byte-derived estimates of selected payloads, not metered provider
+tokens, end-to-end savings, or evidence of equivalent answer quality. The
+downstream comparison excludes the model call that generated the shaped draft
+and any retry costs. See [retrieval-quality evaluation](benchmark/README.md#retrieval-quality-evaluation)
+for a paired check that separates evidence quality from payload size.
 
 Full benchmark details: [benchmark/README.md](benchmark/README.md). Release
 evidence lives under [`.hawp/work/evidence/`](.hawp/work/evidence/).
