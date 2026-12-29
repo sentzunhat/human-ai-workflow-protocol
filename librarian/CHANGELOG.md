@@ -6,6 +6,16 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.29] - 2026-12-28
+
+- Clarify bounded autonomy, explicit stop/resume authority, and approval
+  boundaries without adding new workflow fields or changing runtime behavior.
+- Guide provenance-checked artifact reuse, invalidation, short diagnostic loops,
+  and independent acceptance of exact results.
+- Distinguish acceptance levels, measured and estimated effort, and voluntary
+  owner input from required blocker interventions. Document board projection
+  from the canonical work record rather than duplicating authority.
+
 ## [0.0.28] - 2026-12-28
 
 - Clarify language-appropriate unit, integration, and browser end-to-end
