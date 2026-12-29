@@ -6,6 +6,11 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.33] - 2026-12-29
+
+- Clarify actual running executable identity, independent client tool-call evidence,
+  and temporary trust cleanup. No new connected-client interoperability is claimed.
+
 ## [0.0.32] - 2026-12-29
 
 - Gate legacy updater integration tests on the exact expected public release,

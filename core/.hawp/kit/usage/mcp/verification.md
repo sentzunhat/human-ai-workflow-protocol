@@ -109,6 +109,15 @@ returned result for each tested operation.
 | Resources | List and read a fixed repository resource URI; compare the content to the fixture | Record list and read independently, or mark the operation unavailable or unverified. |
 | Prompts | List and fetch the intake prompt with synthetic arguments; verify no work is created | Record whether the client lists and fetches the prompt, not whether it merely receives similar instructions. |
 
+Do not infer the running executable from a file on disk: after refreshing the
+client's server session, verify the active executable path and its version and
+digest (or mark executable identity unverified). A successful call from an
+older running process does not establish acceptance of a newly built binary.
+Temporarily trust only the disposable workspace, preserve unrelated client
+and server settings, and remove temporary trust after the pilot. The VS Code
+HAWP custom agent intentionally omits validation; verify validation in a
+separately authorized session rather than broadening the agent's tool scope.
+
 Keep missing, denied, timed-out and errored operations distinct. Do not run
 write tools or enable persistent permissions to fill a read-only evidence gap.
 Do not count resource and prompt calls as tool-call usage, or a server listing
