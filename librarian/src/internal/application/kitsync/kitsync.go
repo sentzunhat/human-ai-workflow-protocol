@@ -39,6 +39,12 @@ func Sync(fetcher download.Fetcher, client githubrelease.Client, repo, repoRoot 
 	if err != nil {
 		return Result{}, err
 	}
+	return SyncRelease(fetcher, release, repoRoot, providerNames)
+}
+
+// SyncRelease refreshes the kit and provider overlays from the release
+// selected by the caller, without resolving a newer release in between.
+func SyncRelease(fetcher download.Fetcher, release githubrelease.Release, repoRoot string, providerNames []string) (Result, error) {
 	asset, ok := release.AssetNamed(BundleAssetName)
 	if !ok {
 		return Result{NoBundleAsset: true}, nil
