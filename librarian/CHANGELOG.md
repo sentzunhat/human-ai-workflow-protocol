@@ -6,6 +6,14 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.32] - 2026-12-29
+
+- Gate legacy updater integration tests on the exact expected public release,
+  rather than the previously published version during a release build. Report
+  unpublished or non-current targets as held, requiring an explicit published
+  version for manual verification. Verify both the baseline and resulting
+  versions; updater runtime and release publication are unchanged.
+
 ## [0.0.31] - 2026-12-29
 
 - Report the numeric release API failure status and allowlisted, validated
