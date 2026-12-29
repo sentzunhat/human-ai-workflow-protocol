@@ -2,10 +2,9 @@ package context
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
-
-	inframodels "github.com/sentzunhat/hawp/librarian/src/internal/infrastructure/models"
 )
 
 func TestNewDefaultRAGPipeline(t *testing.T) {
@@ -18,12 +17,8 @@ func TestNewDefaultRAGPipeline(t *testing.T) {
 		TopK:              5,
 	}
 
-	pipeline, err := NewDefaultRAGPipeline(config, t.TempDir(), inframodels.NewEmbedderWithURL, inframodels.NewLLMClientWithURL)
+	pipeline, err := NewDefaultRAGPipeline(config, t.TempDir(), fixtureEmbedderFactory, fixtureLLMFactory)
 	if err != nil {
-		// Ollama might not be running - skip this test
-		if strings.Contains(err.Error(), "Ollama") || strings.Contains(err.Error(), "connect") {
-			t.Skipf("Skipping: Ollama required for test")
-		}
 		t.Fatalf("NewDefaultRAGPipeline failed: %v", err)
 	}
 	defer pipeline.Close()
@@ -46,11 +41,8 @@ func TestRAGPipelineRetrieveNoIndex(t *testing.T) {
 		LLMModel:          "mistral",
 	}
 
-	pipeline, err := NewDefaultRAGPipeline(config, t.TempDir(), inframodels.NewEmbedderWithURL, inframodels.NewLLMClientWithURL)
+	pipeline, err := NewDefaultRAGPipeline(config, t.TempDir(), fixtureEmbedderFactory, fixtureLLMFactory)
 	if err != nil {
-		if strings.Contains(err.Error(), "Ollama") || strings.Contains(err.Error(), "connect") {
-			t.Skipf("Skipping: Ollama required for test")
-		}
 		t.Fatalf("NewDefaultRAGPipeline failed: %v", err)
 	}
 	defer pipeline.Close()
@@ -72,11 +64,8 @@ func TestRAGPipelineReshapeWithValidBlock(t *testing.T) {
 		TopK:              3,
 	}
 
-	pipeline, err := NewDefaultRAGPipeline(config, t.TempDir(), inframodels.NewEmbedderWithURL, inframodels.NewLLMClientWithURL)
+	pipeline, err := NewDefaultRAGPipeline(config, t.TempDir(), fixtureEmbedderFactory, fixtureLLMFactory)
 	if err != nil {
-		if strings.Contains(err.Error(), "Ollama") || strings.Contains(err.Error(), "connect") {
-			t.Skipf("Skipping: Ollama required for test")
-		}
 		t.Fatalf("NewDefaultRAGPipeline failed: %v", err)
 	}
 	defer pipeline.Close()
@@ -149,11 +138,8 @@ func TestRAGPipelineReshapeEmptyBlock(t *testing.T) {
 		LLMModel:          "mistral",
 	}
 
-	pipeline, err := NewDefaultRAGPipeline(config, t.TempDir(), inframodels.NewEmbedderWithURL, inframodels.NewLLMClientWithURL)
+	pipeline, err := NewDefaultRAGPipeline(config, t.TempDir(), fixtureEmbedderFactory, fixtureLLMFactory)
 	if err != nil {
-		if strings.Contains(err.Error(), "Ollama") || strings.Contains(err.Error(), "connect") {
-			t.Skipf("Skipping: Ollama required for test")
-		}
 		t.Fatalf("NewDefaultRAGPipeline failed: %v", err)
 	}
 	defer pipeline.Close()
@@ -186,11 +172,8 @@ func TestRAGPipelineOutputStructure(t *testing.T) {
 		TopK:              2,
 	}
 
-	pipeline, err := NewDefaultRAGPipeline(config, t.TempDir(), inframodels.NewEmbedderWithURL, inframodels.NewLLMClientWithURL)
+	pipeline, err := NewDefaultRAGPipeline(config, t.TempDir(), fixtureEmbedderFactory, fixtureLLMFactory)
 	if err != nil {
-		if strings.Contains(err.Error(), "Ollama") || strings.Contains(err.Error(), "connect") {
-			t.Skipf("Skipping: Ollama required for test")
-		}
 		t.Fatalf("NewDefaultRAGPipeline failed: %v", err)
 	}
 	defer pipeline.Close()
@@ -252,11 +235,8 @@ func TestRAGPipelineContextCancellation(t *testing.T) {
 		LLMModel:          "mistral",
 	}
 
-	pipeline, err := NewDefaultRAGPipeline(config, t.TempDir(), inframodels.NewEmbedderWithURL, inframodels.NewLLMClientWithURL)
+	pipeline, err := NewDefaultRAGPipeline(config, t.TempDir(), fixtureEmbedderFactory, fixtureLLMFactory)
 	if err != nil {
-		if strings.Contains(err.Error(), "Ollama") || strings.Contains(err.Error(), "connect") {
-			t.Skipf("Skipping: Ollama required for test")
-		}
 		t.Fatalf("NewDefaultRAGPipeline failed: %v", err)
 	}
 	defer pipeline.Close()
@@ -283,10 +263,8 @@ func TestRAGPipelineContextCancellation(t *testing.T) {
 
 	// Reshape with cancelled context should fail
 	_, err = pipeline.Reshape(ctx, block, 256)
-	if err != nil {
-		// Expected: context cancellation or operation failure
-		// (exact behavior depends on where cancellation is checked in reshape flow)
-		t.Logf("Reshape with cancelled context failed as expected: %v", err)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected context cancellation, got %v", err)
 	}
 }
 

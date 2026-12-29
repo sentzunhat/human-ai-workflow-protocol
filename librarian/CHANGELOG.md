@@ -6,6 +6,12 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.35] - 2026-12-29
+
+- Make RAG and reshaper application-orchestration tests deterministic with
+  local fixtures. Keep the existing real-provider integration tests and
+  their default execution behavior unchanged.
+
 ## [0.0.34] - 2026-12-29
 
 - Clarify historical retrieval and downstream payload estimates, and document a
