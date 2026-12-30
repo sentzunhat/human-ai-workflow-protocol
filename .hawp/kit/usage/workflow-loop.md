@@ -237,6 +237,59 @@ Do **not** auto-advance when:
 
 Gated mode is unchanged: executor stops after each handoff; approver must explicitly say `approve`, `retry`, `park`, or `escalate` before the next iteration.
 
+
+### Bounded autonomy and short debug loops
+
+Before the first execution, record the approved target revision or exact input
+manifest, acceptance boundary, owner or named resume authority, iteration and
+resource limits, prohibited actions, and stop conditions in the existing active
+plan. No new required HAWP shape fields are introduced. Treat later scope
+changes as new decisions with their own checkpoint; retain the frozen baseline
+when reporting results.
+
+- Explicit pause, park, revoked approval, resource limit, uncertain execution
+  receipt, or a protection failure is a hard stop for that action. Do not lower
+  a guard merely to qualify a retry. Resume only after the authority and
+  limits of the original plan have been checked again and the authorized
+  resume decision recorded. An automatic wake or new session is not approval.
+- Auto-approve permits only in-scope iteration transitions. It does not
+  authorize external publication, deployment, payment, destructive action,
+  permission changes, or any broader scope. For a scheduled or otherwise
+  consequential action, bind the existing approval to the exact artifact,
+  destination, action and permitted time range; recheck before dispatch.
+  Changed inputs, expired/revoked approval, or ambiguous results stay held
+  until resolved. Never blindly retry a potentially completed action.
+- Reuse a component only when its source revision/content digest, relevant
+  dependency/input digests, configuration, target and toolchain identity
+  match its independently accepted provenance. A changed relevant input or
+  unknown identity invalidates reuse. A narrow reproduction or disposable
+  overlay can isolate a failure without repeating unrelated expensive work;
+  retain failure evidence, correct the smallest cause, and verify the changed
+  boundary. Complete the separately required clean reproduction and target
+  entry-point proof before final release acceptance.
+- Record independent review against the exact result, not a claim that a
+  worker finished. Distinguish source/record acceptance, built artifact
+  integrity, bounded runtime acceptance, and final release clearance. These
+  are distinct evidence categories, not additive product counts. A passing
+  unit test, synthetic direct boot or artifact hash does not prove a complete
+  installed product or authorized release. Preserve explicit partial and held
+  results and unresolved acceptance cells.
+- Keep measured times/resources, estimates, unknowns and their units/source
+  separate. Record retries, attempted escalations and required owner blocker
+  interventions separately from voluntary owner design/scope input. Do not
+  count an intervention merely because the owner offered feedback. Compare
+  like-for-like fixed windows and acceptance criteria; local payload estimates
+  are not provider billing or evidence that HAWP caused a productivity change.
+
+The authoritative work record remains the stable work item, its plan,
+acceptance and evidence. A board or provider may project that record through
+an explicit ID/status mapping. External-created work enters through existing
+intake; do not duplicate an item or let a stale board overwrite canonical
+state. Record conflicting revisions for review, and require independently
+granted authority for external writes. This is an authoring pattern, not a
+scheduler, orchestration engine, authorization service, or new Librarian
+validator contract.
+
 ---
 
 ## One Execution Loop (Single Iteration)
