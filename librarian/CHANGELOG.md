@@ -6,6 +6,15 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.30] - 2026-12-28
+
+- Add a deterministic MCP wire-level regression test for initialization,
+  notification handling, tool/resource/prompt discovery, resource and prompt
+  retrieval, and a read-only lexical search.
+- Clarify server-control versus connected-client evidence and preserve
+  separate capability/approval outcomes. No new client compatibility is
+  claimed.
+
 ## [0.0.29] - 2026-12-28
 
 - Clarify bounded autonomy, explicit stop/resume authority, and approval
