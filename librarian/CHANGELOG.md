@@ -6,6 +6,11 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.34] - 2026-12-29
+
+- Clarify historical retrieval and downstream payload estimates, and document a
+  quality-first matched retrieval pilot. No new benchmark or model usage is claimed.
+
 ## [0.0.33] - 2026-12-29
 
 - Clarify actual running executable identity, independent client tool-call evidence,

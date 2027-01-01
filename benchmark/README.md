@@ -31,6 +31,45 @@ This benchmark is a human evaluation aid. It is not a scoring framework, a scien
 | [prepare-clean-workspace.sh](prepare-clean-workspace.sh) | Fair no-HAWP workspace: copy repo to `/tmp/`, strip agent rules from copy only |
 | [runs/](runs/) | Saved comparison runs (outputs, scorecards, comparisons) |
 
+## Retrieval-quality evaluation
+
+To isolate context shaping from the broader HAWP workflow, reuse two queries
+from the [existing retrieval benchmark](runs/2026-09-11-search-token-savings.md).
+
+| Case | Query | Intent |
+| --- | --- | --- |
+| Dense | `work item plan file format` | Plan file structure and fields |
+| Sparse control | `HAWP shape template mission constraints output` | Core HAWP protocol shape fields |
+
+Freeze one repository revision and index snapshot, the query, ranking mode,
+ranked results and budget before comparing the unshaped results with the
+shaped Markdown. Use equivalent disposable environments and verify which
+rules, tools and model/version are active in each arm if testing a model's
+answers. Neither arm should receive the other's result. Record an explicit
+budget and a fixed acceptance rubric before running the pair.
+
+- Require the same correct answer facts and source references for both arms.
+  For the dense query, require the existing plan template's fields and work
+  status guidance; for the sparse control, require the core protocol fields
+  and its optional checkpoint. Verify against source at the frozen revision.
+  A shorter result that drops required evidence does not pass.
+- Record candidate and retained/dropped result counts where observable,
+  payload byte counts at equivalent boundaries, and any byte-derived token
+  estimate as an estimate. Distinguish omitted text from formatting overhead.
+- For an answer comparison, record the accepted outcome, correction time and
+  retries. If provider-metered usage is available, count all relevant calls
+  including shaping and retries, recording cached input separately where
+  available. Report unavailable values as unavailable, not zero.
+- Keep the historical payload-only reports unchanged. The downstream benchmark
+  compares request plus formatted search context with selected fields of the
+  shaped draft; its totals exclude failed queries and the shaping model cost.
+  It cannot establish net token, billing or workflow savings on its own.
+
+First run the read-only retrieval comparison without an external model call.
+Only add a model answer comparison if the separate evaluation is authorized.
+Use fixed synthetic prompts and sources; do not capture private conversations.
+This measures one mechanism, not the entire HAWP workflow.
+
 ## Installation note
 
 This folder is part of this repository's content and is not part of the minimal installation pair.
