@@ -1,90 +1,124 @@
 name: Auto-update integration test
 
-# Verifies that a released 0.0.1 binary can self-update to the latest
-# release using `hawp update`. Runs on every push to main and on demand.
-# Skips gracefully if only one release exists (nothing to update from).
+# Verifies that a released 0.0.1 binary can self-update to the exact expected
+# published version. A main push may precede publication: report HOLD and
+# skip platform tests, rather than test the previous release. Use the manual
+# dispatch with an explicit version after publication to verify that release.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      expected_version:
+        description: "Expected published version (plain X.Y.Z)"
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      eligible: ${{ steps.releases.outputs.eligible }}
+      expected: ${{ steps.releases.outputs.expected }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Test release verification gate offline
+        run: python3 scripts/test-resolve-update-target.py
+
+      - name: Resolve expected published release and legacy baseline
+        id: releases
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MANUAL_EXPECTED_VERSION: ${{ inputs.expected_version }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            EXPECTED="$MANUAL_EXPECTED_VERSION"
+          else
+            EXPECTED=$(sed -n 's/^var Version = "\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)"$/\1/p' librarian/src/internal/domain/update/version.go)
+          fi
+          API="https://api.github.com/repos/sentzunhat/human-ai-workflow-protocol"
+          AUTH=(-H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json")
+          TMP=$(mktemp -d)
+          trap 'rm -rf "$TMP"' EXIT
+          # The list endpoint includes prereleases; the gate excludes drafts.
+          LIST_STATUS=$(curl -sSL --max-time 30 -o "$TMP/releases.json" -w '%{http_code}' "${AUTH[@]}" "$API/releases?per_page=100")
+          BASELINE_STATUS=$(curl -sSL --max-time 30 -o "$TMP/baseline.json" -w '%{http_code}' "${AUTH[@]}" "$API/releases/tags/0.0.1")
+          python3 scripts/resolve-update-target.py \
+            --expected "$EXPECTED" --releases-status "$LIST_STATUS" \
+            --releases-file "$TMP/releases.json" --baseline-status "$BASELINE_STATUS" \
+            --baseline-file "$TMP/baseline.json" --mode "$GITHUB_EVENT_NAME"
+
   test-update:
+    needs: resolve
+    if: needs.resolve.outputs.eligible == 'true'
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
             asset: hawp-linux-amd64
-            binary: hawp-linux-amd64
           - os: macos-latest
             asset: hawp-darwin-arm64
-            binary: hawp-darwin-arm64
           # Windows excluded: self-replace is not supported (binary locked while running).
-          # The hawp update command exits 1 on Windows by design; there is no CI path to verify it.
 
     runs-on: ${{ matrix.os }}
 
     steps:
-      - name: Resolve baseline (0.0.1) and latest release
-        id: releases
-        shell: bash
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          API="https://api.github.com/repos/sentzunhat/human-ai-workflow-protocol"
-          AUTH=(-H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json")
-          # /releases/latest excludes pre-releases; use /releases list to get newest tag
-          LATEST=$(curl -fsSL "${AUTH[@]}" "$API/releases?per_page=1" | python3 -c 'import json, sys; data = json.load(sys.stdin); print(data[0]["tag_name"])')
-          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
-          # Drop -f so curl exits 0 regardless of HTTP status; we read $STATUS ourselves
-          STATUS=$(curl -o /dev/null -w "%{http_code}" -sSL "${AUTH[@]}" "$API/releases/tags/0.0.1")
-          echo "baseline_exists=$([ "$STATUS" = "200" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
-      - name: Skip if baseline release missing
-        if: steps.releases.outputs.baseline_exists != 'true'
-        shell: bash
-        run: |
-          echo "Baseline release 0.0.1 not found — skipping update test."
-          exit 0
-
-      - name: Skip if already on baseline (nothing to update)
-        if: steps.releases.outputs.latest == '0.0.1'
-        shell: bash
-        run: |
-          echo "Latest is 0.0.1 — no update available to test."
-          exit 0
-
       - name: Download 0.0.1 binary
         shell: bash
+        env:
+          BASELINE_ASSET: ${{ matrix.asset }}
         run: |
+          set -euo pipefail
           curl -fsSL -o hawp \
-            "https://github.com/sentzunhat/human-ai-workflow-protocol/releases/download/0.0.1/${{ matrix.asset }}"
+            "https://github.com/sentzunhat/human-ai-workflow-protocol/releases/download/0.0.1/$BASELINE_ASSET"
           chmod +x hawp
 
       - name: Verify 0.0.1
         shell: bash
-        run: ./hawp version
+        run: |
+          set -euo pipefail
+          GOT=$(./hawp version)
+          echo "version before update: $GOT (expected 0.0.1)"
+          if [[ "$GOT" != "0.0.1" ]]; then
+            echo "::error::downloaded baseline binary is not version 0.0.1" >&2
+            exit 1
+          fi
 
       - name: Run hawp update
         shell: bash
         run: ./hawp update --no-providers
 
-      - name: Verify upgraded to latest
+      - name: Verify upgraded to exact expected version
         shell: bash
+        env:
+          EXPECTED_VERSION: ${{ needs.resolve.outputs.expected }}
         run: |
+          set -euo pipefail
           GOT=$(./hawp version)
-          WANT="${{ steps.releases.outputs.latest }}"
-          echo "version after update: $GOT (expected $WANT)"
-          if [ "$GOT" != "$WANT" ]; then
-            echo "::error::version mismatch — got $GOT, want $WANT"
+          echo "version after update: $GOT (expected $EXPECTED_VERSION)"
+          if [[ "$GOT" != "$EXPECTED_VERSION" ]]; then
+            echo "::error::upgraded version does not match expected published version" >&2
             exit 1
           fi
 
       - name: Confirm already up to date
         shell: bash
         run: ./hawp update --check --no-providers
+
+      - name: Record exact upgrade result
+        shell: bash
+        env:
+          EXPECTED_VERSION: ${{ needs.resolve.outputs.expected }}
+        run: |
+          printf 'PASS: legacy 0.0.1 upgraded to %s; post-update check passed.\n' "$EXPECTED_VERSION" >> "$GITHUB_STEP_SUMMARY"
