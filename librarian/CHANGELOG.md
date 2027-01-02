@@ -6,6 +6,12 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.37] - 2027-01-01
+
+- Isolate each verified binary update in its own same-filesystem staging
+  directory so a separate invocation's staged asset cannot be overwritten
+  or consumed. This does not serialize concurrent target replacement.
+
 ## [0.0.36] - 2026-12-29
 
 - Use the release metadata already checked by the updater for both binary

@@ -81,11 +81,17 @@ func ApplyRelease(fetcher download.Fetcher, release githubrelease.Release, execP
 		return "", fmt.Errorf("release %s asset %q has no computed checksum yet; try again shortly", release.TagName, assetName)
 	}
 
-	stagingPath := filepath.Join(filepath.Dir(execPath), ".hawp-update-staged")
+	// Each invocation owns its staging directory. A shared filename allows
+	// two updates in the same directory to consume each other's verified file.
+	stagingDir, err := os.MkdirTemp(filepath.Dir(execPath), ".hawp-update-*")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(stagingDir)
+	stagingPath := filepath.Join(stagingDir, "binary")
 	if err := download.VerifiedFile(fetcher, asset.DownloadURL, sha256, stagingPath); err != nil {
 		return "", err
 	}
-	defer os.Remove(stagingPath) // no-op once Replace renames it away
 
 	if err := selfreplace.Replace(stagingPath, execPath); err != nil {
 		return "", err

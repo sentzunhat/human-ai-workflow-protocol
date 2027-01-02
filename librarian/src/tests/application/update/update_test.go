@@ -1,6 +1,7 @@
 package update_test
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -159,5 +160,39 @@ func TestApplyMissingAssetForRelease(t *testing.T) {
 
 	if _, err := appupdate.Apply(download.NewHTTPFetcher(), client, "owner/repo", execPath); err == nil {
 		t.Fatal("expected error when release has no matching asset")
+	}
+}
+
+// A separate update (or its interrupted predecessor) may already have reserved
+// this filename. This invocation must not overwrite or consume that artifact.
+func TestApplyPreservesUnownedStagingPath(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("self-replace is not supported on Windows")
+	}
+	binary := []byte("new verified binary")
+	client, _ := releaseServer(t, "v1.0.0", binary, "sha256:"+hashHex(binary))
+	dir := t.TempDir()
+	target := filepath.Join(dir, "hawp")
+	otherStage := filepath.Join(dir, ".hawp-update-staged")
+	if err := os.WriteFile(target, []byte("old"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(otherStage, []byte("another invocation's staged bytes"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := appupdate.Apply(download.NewHTTPFetcher(), client, "owner/repo", target); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(otherStage)
+	if err != nil || string(got) != "another invocation's staged bytes" {
+		t.Fatalf("unowned staging path was overwritten or consumed: %q, %v", got, err)
+	}
+	got, err = os.ReadFile(target)
+	if err != nil || !bytes.Equal(got, binary) {
+		t.Fatalf("target is not the verified binary: %q, %v", got, err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) != 2 {
+		t.Fatalf("unexpected staging residue: %v, %v", entries, err)
 	}
 }
