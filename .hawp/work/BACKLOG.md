@@ -87,13 +87,10 @@ above supersede its old recommendation for current sequencing.
 | `86089307` | feature | Add Anthropic Claude API intelligence backend (`v0.1.0`) | plan-ready | maintainer | [plan](active/86089307/plan.md) | 2026-10-25 |
 | `356cdcf8` | test | Verify HAWP tool clients and model backends together (`v0.1.0`) | plan-ready | maintainer | [plan](active/356cdcf8/plan.md) | 2026-10-25 |
 | `b921093c` | test | Evaluate HAWP MCP capability preference and fallback by client (`v0.0.26`) | plan-ready | maintainer | [plan](active/b921093c/plan.md) | 2026-10-25 |
-| `e4b52cb7` | improvement | Plan reusable unit and browser E2E testing guidance | plan-ready | unassigned | [plan](active/e4b52cb7/plan.md) | 2026-10-29 |
 | `9db80eb1` | improvement | Reconcile dependency audit policy and CI coverage for What to Ship | plan-ready | unassigned | [plan](active/9db80eb1/plan.md) | 2026-10-29 |
 | `97b2f5b8` | improvement | Migrate the macOS ORT release runner | in-progress | unassigned | [plan](active/97b2f5b8/plan.md) | 2026-11-18 |
-| `f0366d2d` | improvement | Preserve GitHub username attribution in commit identity reviews | plan-ready | unassigned | [plan](active/f0366d2d/plan.md) | 2026-11-25 |
 | `a72dd98f` | improvement | Evaluate HAWP for non-coding everyday work | plan-ready | maintainer | [plan](active/a72dd98f/plan.md) | 2026-11-25 |
 | `4828a615` | decision | Evaluate a clean recording VM for HAWP and Zacatl | inbox | unassigned | [plan](active/4828a615/plan.md) | 2026-12-09 |
-| `cd06f0dd` | bug | Fix nested Codex workspace launch and repeated intake IDs | in-progress | Codex | [plan](active/cd06f0dd/plan.md) | 2026-12-22 |
 
 ## Blocked / Parked
 
@@ -118,6 +115,9 @@ Limited to the last 5–10 items.
 
 | ID                            | Type        | Title                                                                   | Closed     | Detail                                                        |
 | ----------------------------- | ----------- | ----------------------------------------------------------------------- | ---------- | ------------------------------------------------------------- |
+| `e4b52cb7` | improvement | Plan reusable unit and browser E2E testing guidance | 2027-01-01 | [plan](closed/2027/01/01/e4b52cb7/plan.md) |
+| `f0366d2d` | improvement | Preserve GitHub username attribution in commit identity reviews | 2027-01-01 | [plan](closed/2027/01/01/f0366d2d/plan.md) |
+| `cd06f0dd` | bug | Fix nested Codex workspace launch and repeated intake IDs | 2027-01-01 | [plan](closed/2027/01/01/cd06f0dd/plan.md) |
 | `a2b95b34` | improvement | Teach Markdown-first HAWP with a verifiable world clock handoff | 2026-12-22 | [plan](closed/2026/12/22/a2b95b34/plan.md) |
 | `1763fe5e` | release | Prepare HAWP 0.0.26 and verify dependency and historical findings | 2026-12-20 | [plan](closed/2026/12/20/1763fe5e/plan.md) |
 | `2d55aa81` | bug | Portable Codex MCP configuration | 2026-12-20 | [plan](closed/2026/12/20/2d55aa81/plan.md) |
@@ -125,9 +125,7 @@ Limited to the last 5–10 items.
 | `6d0254d1` | test | Run a contained Tlahcuiloa document-renderer compatibility trial | 2026-12-01 | [plan](closed/2026/12/01/6d0254d1/plan.md); [evidence](evidence/2026/12/01/6d0254d1/evidence.md); [status](status/2026/12/01/6d0254d1/status.md) |
 | `09ee9986` | bug | Diagnose empty HAWP search and add index regression tests | 2026-10-24 | [plan](closed/2026/10/24/09ee9986/plan.md) |
 | `f8685e56` | task | Split the website and Librarian changes into separate main-targeted PRs | 2026-10-24 | [plan](closed/2026/10/24/f8685e56/plan.md) |
-| `348526a0` | fix | Make v0.0.24 release tagging retry-safe | 2026-10-01 | [plan](closed/2026/10/01/348526a0/plan.md) |
-| `d605db54` | release | Prepare v0.0.24 release without a tracked binary | 2026-09-30 | [plan](closed/2026/09/30/d605db54/plan.md) |
-| `a91cfdbe` | improvement | Restore coordination and harness guidance to the canonical kit | 2026-09-30 | [plan](closed/2026/09/30/a91cfdbe-5a15-4475-b588-ea82d3bec588/plan.md) |
+
 ---
 
 ## Archive
@@ -136,6 +134,14 @@ Limited to the last 5–10 items.
 - Status reports: `status/`
 - Evidence: `evidence/`
 - Decisions: `decisions/`
+
+### Archived Recently-Closed (compacted 2027-01-01)
+
+| ID                            | Type        | Title                                                                   | Closed     | Detail                                                        |
+| ----------------------------- | ----------- | ----------------------------------------------------------------------- | ---------- | ------------------------------------------------------------- |
+| `348526a0` | fix | Make v0.0.24 release tagging retry-safe | 2026-10-01 | [plan](closed/2026/10/01/348526a0/plan.md) |
+| `d605db54` | release | Prepare v0.0.24 release without a tracked binary | 2026-09-30 | [plan](closed/2026/09/30/d605db54/plan.md) |
+| `a91cfdbe` | improvement | Restore coordination and harness guidance to the canonical kit | 2026-09-30 | [plan](closed/2026/09/30/a91cfdbe-5a15-4475-b588-ea82d3bec588/plan.md) |
 
 ### Archived Recently-Closed (compacted 2026-12-22)
 

@@ -47,15 +47,35 @@ Choose **Option A**. Extend the existing guidance with a concise example such as
 
 ## Acceptance criteria
 
-- [ ] Identify the authoritative HAWP guidance file for public-repository data review.
-- [ ] State that a username already present in a GitHub noreply commit identity is retained for attribution, as requested by the maintainer.
-- [ ] Use only a generic example; do not record a real person's address or account details.
-- [ ] Clarify that this rule does not establish that arbitrary email addresses or other personal information are safe to publish.
-- [ ] Keep this separate from any future content/data scrubbing review and from commit grouping guidance.
-- [ ] Verify links and the focused guidance change when implementation is authorized.
+- [x] Identify the authoritative HAWP guidance file for public-repository data review.
+- [x] State that a username already present in a GitHub noreply commit identity is retained for attribution, as requested by the maintainer.
+- [x] Use only a generic example; do not record a real person's address or account details.
+- [x] Clarify that this rule does not establish that arbitrary email addresses or other personal information are safe to publish.
+- [x] Keep this separate from any future content/data scrubbing review and from commit grouping guidance.
+- [x] Verify links and the focused guidance change when implementation is authorized.
 
 ## Coordination and next step
 
 No overlapping HAWP work item was found in the inspected public-review/identity guidance scope. The current HAWP branch already contains unrelated uncommitted work; preserve it. Next: inspect candidate guidance locations and present the specific documentation edit before implementation.
 
-**Status:** `plan-ready` — implementation not started.
+**Historical planning status:** `plan-ready` — implementation had not started.
+
+
+## Outcome
+
+Merged PR #55 (b847a38f) added the generic numeric-id+username noreply identity rule to publication-safety-guidelines.md, preserves attribution but does not authorize other email disclosures or rewriting history. Exact canonical/installed mirror equality verified at main 8da18fd. No actual identity or private email copied, no history rewritten.
+
+## Verification
+
+- [x] Evidence: merged changes and exact current source inspected; see outcome above.
+- [x] Evidence: archive-only candidate passed all three HAWP validation groups (kit, work and links; 160 Markdown files checked, zero broken links).
+
+## Close Checklist
+
+- [x] Outcome and verification recorded, including limits.
+- [x] Archived plan and moved backlog row.
+- [x] No source changes, release edits, publication or downstream installation in this reconciliation.
+
+**Status now:** done (historical implementation, closeout candidate awaits review).
+
+**Backlog:** [Active work and recently closed](../../../../../BACKLOG.md)

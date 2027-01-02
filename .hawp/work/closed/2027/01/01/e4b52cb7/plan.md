@@ -8,7 +8,7 @@
 
 **Reported:** 2026-10-29
 
-**Status:** `plan-ready`
+**Historical planning status:** `plan-ready`
 
 ---
 
@@ -125,21 +125,21 @@ Playwright is configured in this checkout.
 
 ## Proposed Acceptance Criteria
 
-- [ ] The canonical guide no longer says Vitest is selected for all projects.
-- [ ] Unit tests and browser E2E tests have separate descriptions of their
+- [x] The canonical guide no longer says Vitest is selected for all projects.
+- [x] Unit tests and browser E2E tests have separate descriptions of their
   goals and appropriate scope.
-- [ ] Runner and directory choices are explicitly repository-specific; no
+- [x] Runner and directory choices are explicitly repository-specific; no
   single framework is prescribed for every test type.
-- [ ] Existing Vitest setup/mock examples are labeled as Vitest-specific
+- [x] Existing Vitest setup/mock examples are labeled as Vitest-specific
   examples rather than universal setup instructions.
-- [ ] The guide's repository-specific example, if any, uses only verified
+- [x] The guide's repository-specific example, if any, uses only verified
   commands and layouts. It must not present the unlocated
   `src/apps/frontend/tests/{unit,e2e}` layout as confirmed in this checkout.
-- [ ] HAWP's existing `go test ./...` and `make test` commands are documented
+- [x] HAWP's existing `go test ./...` and `make test` commands are documented
   accurately if used as a local example.
-- [ ] The public mirror is updated only through the established publication
+- [x] The public mirror is updated only through the established publication
   workflow if that workflow requires it.
-- [ ] No package scripts, test configurations, application code, or test
+- [x] No package scripts, test configurations, application code, or test
   behavior are changed.
 
 ## Focused Checks for Later Implementation
@@ -164,9 +164,9 @@ Playwright is configured in this checkout.
 
 ## Backlog and Plan
 
-**Status:** `plan-ready`
+**Historical planning status:** `plan-ready`
 
-**Plan:** `.hawp/work/active/e4b52cb7/plan.md`
+**Former plan location:** `.hawp/work/active/e4b52cb7/plan.md`
 
 ## Next Step
 
@@ -176,3 +176,23 @@ Playwright is configured in this checkout.
 - [x] Separate direct repository evidence from unverified website details.
 - [x] Prepare wording options, acceptance criteria, and focused later checks.
 - [ ] Review and approve before implementing guidance changes.
+
+
+## Outcome
+
+Merged PR #55 (b847a38f) delivered separate unit, integration and browser E2E guidance, runner/layout tied to project, and qualified TypeScript/Vitest examples. The canonical and installed kits match byte-for-byte; no scripts or test code changed in that PR. The guide describes native Go testing and does not claim unverified frontend directories or browser tests in this repository. The example commands remain in librarian README/Makefile. Reviewed the published main tree at 8da18fd. No new software or release change.
+
+## Verification
+
+- [x] Evidence: merged changes and exact current source inspected; see outcome above.
+- [x] Evidence: archive-only candidate passed all three HAWP validation groups (kit, work and links; 160 Markdown files checked, zero broken links).
+
+## Close Checklist
+
+- [x] Outcome and verification recorded, including limits.
+- [x] Archived plan and moved backlog row.
+- [x] No source changes, release edits, publication or downstream installation in this reconciliation.
+
+**Status now:** done (historical implementation, closeout candidate awaits review).
+
+**Backlog:** [Active work and recently closed](../../../../../BACKLOG.md)

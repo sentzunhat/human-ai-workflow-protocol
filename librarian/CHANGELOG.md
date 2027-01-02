@@ -6,6 +6,13 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.39] - 2027-01-01
+
+- Reconcile the workflow backlog by archiving three previously implemented
+  work items with evidence and explicit limitations. Preserve historical
+  closure records and keep unverified research and acceptance work open.
+  Coordination-only release; no new runtime behavior.
+
 ## [0.0.38] - 2027-01-01
 
 - Bind the automatic-update countdown to the advertised release and running
