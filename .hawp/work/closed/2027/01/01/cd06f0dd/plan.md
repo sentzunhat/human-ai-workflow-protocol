@@ -51,16 +51,36 @@ merge the PR, publish a release, or change any real downstream checkout.
 
 ## Backlog + Plan Link
 
-**Status now:** in-progress
-**Plan file:** work/active/cd06f0dd/plan.md
+**Historical implementation status:** in-progress
+**Former plan file:** work/active/cd06f0dd/plan.md
 
-## Verification
+## Historical verification
 
 - Full Go tests and vet passed on macOS arm64 with the declared Go 1.26.12
   toolchain. Focused intake tests cover repeated mixed-case mentions,
   multiple distinct IDs and an explicit query taking precedence.
 - Real configured MCP launcher exercised nested and moved synthetic
   workspaces; no parent result appeared and a missing child binary failed
-  closed. [Terminal evidence](../../evidence/2026/12/22/cd06f0dd/evidence.md).
+  closed. [Terminal evidence](../../../../../evidence/2026/12/22/cd06f0dd/evidence.md).
 - Keep the draft held for maintainer review and fresh editor acceptance;
   this work item records functional acceptance, not a publication decision.
+
+
+## Outcome
+
+Merged PR #53 (90edea54) shipped the nested-workspace launcher and repeated-ID corrections, with original documented synthetic fixture evidence. Fresh local source archive of exact 0.0.34 (8da18fd) passed Go configure/server/intake packages, which include closest workspace, migration, and focused retrieval tests. The original evidence is linked above. The functional correction is closed; connected editor acceptance is separate and remains in b152c56c / 2eea565c; no claim of new live editor verification.
+
+## Verification
+
+- [x] Evidence: merged changes and exact current source inspected; see outcome and existing verification above.
+- [x] Evidence: archive-only candidate passed all three HAWP validation groups (kit, work and links; 160 Markdown files checked, zero broken links).
+
+## Close Checklist
+
+- [x] Outcome and verification recorded, including limits.
+- [x] Archived plan and moved backlog row.
+- [x] No source changes, release edits, publication or downstream installation in this reconciliation.
+
+**Status now:** done (historical implementation, closeout candidate awaits review).
+
+**Backlog:** [Active work and recently closed](../../../../../BACKLOG.md)
