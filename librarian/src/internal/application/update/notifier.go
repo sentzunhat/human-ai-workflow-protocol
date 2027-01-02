@@ -43,19 +43,26 @@ func hawpHome() (filesystem.HawpHome, bool) {
 }
 
 // LoadUpdateConfig reads ~/.hawp/config/update.json.
-// Returns defaults (auto_update: true) when the file is absent or unreadable.
+// Returns the historical default (auto_update: true) only for an absent file.
+// An unreadable, unsafe or malformed preference must not enable installation.
 func LoadUpdateConfig() UpdateConfig {
 	h, ok := hawpHome()
 	if !ok {
-		return UpdateConfig{AutoUpdate: true}
+		return UpdateConfig{AutoUpdate: false}
+	}
+	if err := filesystem.RejectSymlinksInPath(h.UpdateConfigFile); err != nil {
+		return UpdateConfig{AutoUpdate: false}
 	}
 	data, err := os.ReadFile(h.UpdateConfigFile)
-	if err != nil {
+	if os.IsNotExist(err) {
 		return UpdateConfig{AutoUpdate: true}
+	}
+	if err != nil {
+		return UpdateConfig{AutoUpdate: false}
 	}
 	var c UpdateConfig
 	if err := json.Unmarshal(data, &c); err != nil {
-		return UpdateConfig{AutoUpdate: true}
+		return UpdateConfig{AutoUpdate: false}
 	}
 	return c
 }
@@ -123,25 +130,24 @@ func refreshCacheBackground(currentVersion string) {
 		if err != nil {
 			return
 		}
-		c := &updateCache{
-			CheckedAt: time.Now(),
-			Current:   currentVersion,
-			Latest:    status.Latest,
-			HasUpdate: status.UpdateAvailable,
-		}
-		// Preserve first_notice_at so the countdown is not reset on refresh.
-		if existing := loadCache(); existing != nil {
-			c.FirstNoticeAt = existing.FirstNoticeAt
-		}
-		saveCache(c)
+		saveCache(cacheForStatus(currentVersion, status, loadCache()))
 	}()
+}
+
+// cacheForStatus carries countdown state only for the same running and advertised versions.
+func cacheForStatus(currentVersion string, status Status, existing *updateCache) *updateCache {
+	c := &updateCache{CheckedAt: time.Now(), Current: currentVersion, Latest: status.Latest, HasUpdate: status.UpdateAvailable}
+	if existing != nil && existing.HasUpdate && c.HasUpdate && existing.Latest == c.Latest && existing.Current == c.Current {
+		c.FirstNoticeAt = existing.FirstNoticeAt
+	}
+	return c
 }
 
 // CheckAndNotify is called (via defer) at the end of most commands. It:
 //  1. Refreshes the update cache in the background if stale (>48 h).
 //  2. Prints a countdown notice to stderr when an update is pending.
 //  3. In Phase 4 (≥21 min after first notice): announces, pauses 3 s, then
-//     self-replaces the binary and syncs the kit.
+//     verifies that the advertised release is still current, then self-replaces the binary.
 //
 // Suppressed when: command is mcp/update/version, --no-update-check is
 // passed, or ~/.hawp/config/update.json has "auto_update": false (Phase 4
@@ -152,11 +158,11 @@ func CheckAndNotify(currentVersion string, skipCheck bool) {
 	}
 
 	cache := loadCache()
-	if cache == nil || time.Since(cache.CheckedAt) > cacheTTL {
+	if cache == nil || cache.Current != currentVersion || time.Since(cache.CheckedAt) > cacheTTL {
 		refreshCacheBackground(currentVersion)
 	}
 
-	if cache == nil || !cache.HasUpdate || cache.Latest == currentVersion {
+	if cache == nil || !cache.HasUpdate || !domainupdate.IsNewer(currentVersion, cache.Latest) || cache.Current != currentVersion {
 		return
 	}
 
@@ -202,6 +208,11 @@ func CheckAndNotify(currentVersion string, skipCheck bool) {
 			"\nhawp %s is available — auto-updating in 3 seconds. Press Ctrl-C to cancel.\n",
 			cache.Latest)
 		time.Sleep(autoUpdateLag)
+		// A user can disable auto-update while the countdown is visible.
+		if !LoadUpdateConfig().AutoUpdate {
+			fmt.Fprintln(os.Stderr, "Auto-update skipped: automatic updates are disabled.")
+			return
+		}
 		fmt.Fprintf(os.Stderr, "Updating now...\n")
 
 		execPath, err := os.Executable()
@@ -209,7 +220,22 @@ func CheckAndNotify(currentVersion string, skipCheck bool) {
 			fmt.Fprintf(os.Stderr, "auto-update: could not determine executable path: %v\n", err)
 			return
 		}
-		applied, err := Apply(download.NewHTTPFetcher(), githubrelease.NewClient(), domainupdate.Repo, execPath)
+		// The countdown is for this particular release, not whatever may
+		// have been published in the meantime. Recheck after the pause and
+		// never let stale cache state authorize a downgrade or another release.
+		status, err := Check(githubrelease.NewClient(), domainupdate.Repo, currentVersion)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "auto-update check failed: %v\n", err)
+			return
+		}
+		if !status.UpdateAvailable || status.Latest != cache.Latest {
+			saveCache(&updateCache{
+				CheckedAt: time.Now(), Current: currentVersion, Latest: status.Latest, HasUpdate: status.UpdateAvailable,
+			})
+			fmt.Fprintln(os.Stderr, "Auto-update skipped: the advertised release is no longer the selected update.")
+			return
+		}
+		applied, err := ApplyRelease(download.NewHTTPFetcher(), status.Release, execPath)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "auto-update failed: %v\n", err)
 			return
