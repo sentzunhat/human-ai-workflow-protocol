@@ -6,6 +6,14 @@ All notable changes to this project are documented here.
 
 The entries below are the canonical workflow-facing history for the Go librarian and HAWP workflow.
 
+## [0.0.38] - 2027-01-01
+
+- Bind the automatic-update countdown to the advertised release and running
+  version; recheck the exact selection before replacing the executable.
+  Do not reinstall or downgrade when stale release metadata changes. An
+  invalid or unreadable auto-update preference leaves automatic replacement
+  disabled; an absent preference keeps the documented default.
+
 ## [0.0.37] - 2027-01-01
 
 - Isolate each verified binary update in its own same-filesystem staging
