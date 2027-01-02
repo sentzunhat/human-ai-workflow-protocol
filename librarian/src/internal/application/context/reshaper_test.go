@@ -2,11 +2,79 @@ package context
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 
+	embeddings "github.com/sentzunhat/hawp/librarian/src/internal/domain/providers/embeddings"
+	llm "github.com/sentzunhat/hawp/librarian/src/internal/domain/providers/llm"
 	inframodels "github.com/sentzunhat/hawp/librarian/src/internal/infrastructure/models"
 )
+
+// Deterministic fakes exercise application orchestration without invoking a
+// real model, contacting Ollama, or downloading Hugging Face assets.
+type testModel struct {
+	backend, model string
+}
+
+func (m testModel) Backend() string { return m.backend }
+func (m testModel) Model() string   { return m.model }
+func (m testModel) Close() error    { return nil }
+
+type testEmbedder struct{ testModel }
+
+func (e testEmbedder) Dimension() int { return 2 }
+
+func (e testEmbedder) Embed(ctx context.Context, text string) ([]float32, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return []float32{1, 0}, nil
+}
+
+func (e testEmbedder) EmbedBatch(ctx context.Context, texts []string) ([][]float32, error) {
+	vectors := make([][]float32, 0, len(texts))
+	for _, text := range texts {
+		vector, err := e.Embed(ctx, text)
+		if err != nil {
+			return nil, err
+		}
+		vectors = append(vectors, vector)
+	}
+	return vectors, nil
+}
+
+type testLLM struct{ testModel }
+
+func (l testLLM) Reshape(ctx context.Context, packedContext string, maxTokens int) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	if packedContext == "" || maxTokens <= 0 {
+		return "", fmt.Errorf("invalid test reshaping request")
+	}
+	return "fixture reshaped context", nil
+}
+
+func (l testLLM) ReshapeBatch(ctx context.Context, contexts []string, maxTokens int) ([]string, error) {
+	output := make([]string, 0, len(contexts))
+	for _, input := range contexts {
+		reshaped, err := l.Reshape(ctx, input, maxTokens)
+		if err != nil {
+			return nil, err
+		}
+		output = append(output, reshaped)
+	}
+	return output, nil
+}
+
+func fixtureEmbedderFactory(backend, model, _ string) (embeddings.Embedder, error) {
+	return testEmbedder{testModel{backend, model}}, nil
+}
+
+func fixtureLLMFactory(backend, model, _ string) (llm.LLMClient, error) {
+	return testLLM{testModel{backend, model}}, nil
+}
 
 var testEmbedderFactory = inframodels.NewEmbedderWithURL
 var testLLMFactory = inframodels.NewLLMClientWithURL
@@ -23,12 +91,8 @@ func TestNewContextReshaper(t *testing.T) {
 		TopK:              5,
 	}
 
-	reshaper, err := NewContextReshaper(config, testEmbedderFactory, testLLMFactory)
+	reshaper, err := NewContextReshaper(config, fixtureEmbedderFactory, fixtureLLMFactory)
 	if err != nil {
-		// Ollama might not be running - skip this test
-		if strings.Contains(err.Error(), "Ollama") || strings.Contains(err.Error(), "connect") {
-			t.Skipf("Skipping: Ollama required for test")
-		}
 		t.Fatalf("NewContextReshaper failed: %v", err)
 	}
 	defer reshaper.Close()
@@ -51,11 +115,8 @@ func TestNewContextReshaperDefaults(t *testing.T) {
 		// TopK and MaxTokens not set
 	}
 
-	reshaper, err := NewContextReshaper(config, testEmbedderFactory, testLLMFactory)
+	reshaper, err := NewContextReshaper(config, fixtureEmbedderFactory, fixtureLLMFactory)
 	if err != nil {
-		if strings.Contains(err.Error(), "Ollama") || strings.Contains(err.Error(), "connect") {
-			t.Skipf("Skipping: Ollama required for test")
-		}
 		t.Fatalf("NewContextReshaper failed: %v", err)
 	}
 	defer reshaper.Close()
@@ -201,11 +262,8 @@ func TestReshapeEmptyBlock(t *testing.T) {
 		LLMModel:          "mistral",
 	}
 
-	reshaper, err := NewContextReshaper(config, testEmbedderFactory, testLLMFactory)
+	reshaper, err := NewContextReshaper(config, fixtureEmbedderFactory, fixtureLLMFactory)
 	if err != nil {
-		if strings.Contains(err.Error(), "Ollama") || strings.Contains(err.Error(), "connect") {
-			t.Skipf("Skipping: Ollama required for test")
-		}
 		t.Fatalf("NewContextReshaper failed: %v", err)
 	}
 	defer reshaper.Close()
@@ -387,10 +445,6 @@ func TestReshapeHybridONNXOllama(t *testing.T) {
 }
 
 func TestIdentifyKeyConcepts(t *testing.T) {
-	if testing.Short() {
-		t.Skip("skipping concept identification test")
-	}
-
 	config := ReshapingConfig{
 		EmbeddingsBackend: "onnx",
 		EmbeddingsModel:   "all-MiniLM-L6-v2",
@@ -399,12 +453,8 @@ func TestIdentifyKeyConcepts(t *testing.T) {
 		TopK:              3,
 	}
 
-	reshaper, err := NewContextReshaper(config, testEmbedderFactory, testLLMFactory)
+	reshaper, err := NewContextReshaper(config, fixtureEmbedderFactory, fixtureLLMFactory)
 	if err != nil {
-		// Skip if Ollama not available (expected in CI)
-		if strings.Contains(err.Error(), "Ollama") || strings.Contains(err.Error(), "connect") {
-			t.Skipf("Skipping: Ollama required for test")
-		}
 		t.Fatalf("NewContextReshaper failed: %v", err)
 	}
 	defer reshaper.Close()
@@ -425,10 +475,6 @@ func TestIdentifyKeyConcepts(t *testing.T) {
 }
 
 func TestReshapedBlockInheritsReferences(t *testing.T) {
-	if testing.Short() {
-		t.Skip("skipping reference inheritance test")
-	}
-
 	config := ReshapingConfig{
 		EmbeddingsBackend: "onnx",
 		EmbeddingsModel:   "all-MiniLM-L6-v2",
@@ -438,11 +484,8 @@ func TestReshapedBlockInheritsReferences(t *testing.T) {
 		TopK:              3,
 	}
 
-	reshaper, err := NewContextReshaper(config, testEmbedderFactory, testLLMFactory)
+	reshaper, err := NewContextReshaper(config, fixtureEmbedderFactory, fixtureLLMFactory)
 	if err != nil {
-		if strings.Contains(err.Error(), "Ollama") || strings.Contains(err.Error(), "connect") {
-			t.Skipf("Skipping: Ollama required for test")
-		}
 		t.Fatalf("NewContextReshaper failed: %v", err)
 	}
 	defer reshaper.Close()
